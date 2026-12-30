@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بستان الساورة إكسبريس</title>
+  <style>
+    :root {
+      --bg: #f5f7f4;
+      --card: #ffffff;
+      --text: #1a221b;
+      --muted: #57635a;
+      --accent: #2c7a4b;
+      --accent-soft: #e5f2eb;
+      --border: #d7e2dc;
+      --danger: #b42318;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 1rem;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    header h1 { margin: 0; font-size: 1.5rem; color: var(--accent); }
+    .container { max-width: 600px; margin: 0 auto; padding: 1rem; }
+    .search-box {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 1rem;
+      font-size: 1rem;
+    }
+    .categories {
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      padding-bottom: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .cat-btn {
+      white-space: nowrap;
+      padding: 0.6rem 1.2rem;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .cat-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.03);
+    }
+    .card img {
+      width: 100%;
+      height: 130px;
+      object-fit: cover;
+    }
+    .card-body { padding: 1rem; flex: 1; display: flex; flex-direction: column; }
+    .card-title { font-weight: bold; margin-bottom: 0.5rem; font-size: 1.05rem; }
+    .card-price { color: var(--accent); font-weight: bold; margin-bottom: 1rem; font-size: 1.1rem; }
+    .btn {
+      width: 100%;
+      padding: 0.8rem;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: auto;
+      font-size: 1rem;
+    }
+    .order-section {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-top: 2rem;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+    .form-group { margin-bottom: 1.25rem; }
+    label { display: block; margin-bottom: 0.5rem; font-weight: bold; }
+    input[type="text"], input[type="tel"], select, textarea {
+      width: 100%;
+      padding: 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+    .radio-group { display: flex; gap: 1.5rem; margin-top: 0.5rem; }
+    .hidden { display: none; }
+    .gps-box {
+      margin-top: 1rem;
+      padding: 1rem;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      border: 1px dashed var(--accent);
+    }
+    .btn-gps {
+      background: #fff;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      margin-top: 0.5rem;
+    }
+    .summary-box {
+      background: #f0f4f1;
+      padding: 1rem;
+      border-radius: 8px;
+      margin-top: 1.5rem;
+      font-size: 1.1rem;
+      font-weight: bold;
+    }
+    .btn-submit {
+      background: var(--accent);
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>بستان الساورة إكسبريس</h1>
+  </header>
+
+  <div class="container">
+    <input type="text" id="searchInput" class="search-box" placeholder="ابحث عن الخضر والفواكه..." />
+
+    <div class="categories" id="catList">
+      <button class="cat-btn active" data-cat="all">الكل</button>
+      <button class="cat-btn" data-cat="veggies">خضر</button>
+      <button class="cat-btn" data-cat="fruits">فواكه</button>
+      <button class="cat-btn" data-cat="packs">صناديق</button>
+    </div>
+
+    <div class="grid" id="productList">
+      <!-- الخضر -->
+      <div class="card" data-cat="veggies">
+        <img src="https://images.unsplash.com/photo-1597362925123-77861d3fb37c?w=500" alt="طماطم" />
+        <div class="card-body">
+          <div class="card-title">طماطم طازجة</div>
+          <div class="card-price">120 دج للكغ</div>
+          <button class="btn" onclick="addToOrder('طماطم طازجة', 120)">إضافة للطلب</button>
+        </div>
+      </div>
+      <div class="card" data-cat="veggies">
+        <img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?w=500" alt="بطاطس" />
+        <div class="card-body">
+          <div class="card-title">بطاطس ممتازة</div>
+          <div class="card-price">80 دج للكغ</div>
+          <button class="btn" onclick="addToOrder('بطاطس ممتازة', 80)">إضافة للطلب</button>
+        </div>
+      </div>
+      <div class="card" data-cat="veggies">
+        <img src="https://images.unsplash.com/photo-1563636619-e9143da7973b?w=500" alt="بصل" />
+        <div class="card-body">
+          <div class="card-title">بصل أبيض محلي</div>
+          <div class="card-price">70 دج للكغ</div>
+          <button class="btn" onclick="addToOrder('بصل أبيض محلي', 70)">إضافة للطلب</button>
+        </div>
+      </div>
+
+      <!-- الفواكه -->
+      <div class="card" data-cat="fruits">
+        <img src="https://images.unsplash.com/photo-1563227812-0ea4c22e6cc8?w=500" alt="برتقال" />
+        <div class="card-body">
+          <div class="card-title">برتقال محلي</div>
+          <div class="card-price">200 دج للكغ</div>
+          <button class="btn" onclick="addToOrder('برتقال محلي', 200)">إضافة للطلب</button>
+        </div>
+      </div>
+      <div class="card" data-cat="fruits">
+        <img src="https://images.unsplash.com/photo-1590806600250-2a9e9b10a1a8?w=500" alt="تمر" />
+        <div class="card-body">
+          <div class="card-title">تمر دقلة نور</div>
+          <div class="card-price">600 دج للكغ</div>
+          <button class="btn" onclick="addToOrder('تمر دقلة نور', 600)">إضافة للطلب</button>
+        </div>
+      </div>
+
+      <!-- الصناديق -->
+      <div class="card" data-cat="packs">
+        <img src="https://images.unsplash.com/photo-1506161538069-0e67bc55b50e?w=500" alt="صندوق خضر مشكل" />
+        <div class="card-body">
+          <div class="card-title">صندوق خضر مشكل</div>
+          <div class="card-price">1500 دج للصندوق</div>
+          <button class="btn" onclick="addToOrder('صندوق خضر مشكل', 1500)">إضافة للطلب</button>
+        </div>
+      </div>
+      <div class="card" data-cat="packs">
+        <img src="https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=500" alt="صندوق عائلي" />
+        <div class="card-body">
+          <div class="card-title">صندوق عائلي متنوع</div>
+          <div class="card-price">2800 دج للصندوق</div>
+          <button class="btn" onclick="addToOrder('صندوق عائلي متنوع', 2800)">إضافة للطلب</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- قسم الطلبية -->
+    <div class="order-section">
+      <h2 style="margin-top:0;">إتمام الطلبية</h2>
+      <form id="orderForm">
+        <div class="form-group">
+          <label for="name">الاسم الكامل</label>
+          <input type="text" id="name" required placeholder="أدخل اسمك الكامل" />
+        </div>
+
+        <div class="form-group">
+          <label for="phone">رقم الهاتف</label>
+          <input type="tel" id="phone" required placeholder="06XXXXXXXX" />
+        </div>
+
+        <div class="form-group">
+          <label>طريقة الاستلام</label>
+          <div class="radio-group">
+            <label><input type="radio" name="mode" value="delivery" checked onchange="toggleMode()" /> توصيل للمنزل</label>
+            <label><input type="radio" name="mode" value="pickup" onchange="toggleMode()" /> استلام من المكتب</label>
+          </div>
+        </div>
+
+        <!-- خيارات التوصيل بناء على مدرسة بن سالم -->
+        <div id="deliveryGroup" class="form-group">
+          <label for="neighborhood">الحي / المنطقة (الانطلاق من مدرسة بن سالم)</label>
+          <select id="neighborhood" onchange="checkGps()">
+            <option value="" data-fee="0">اختر الحي</option>
+            <option value="حي 100 مسكن" data-fee="300">حي 100 مسكن — 300 دج</option>
+            <option value="حي 200 مسكن" data-fee="350">حي 200 مسكن — 350 دج</option>
+            <option value="وسط المدينة" data-fee="250">وسط المدينة — 250 دج</option>
+            <option value="حي غوراي" data-fee="350">حي غوراي — 350 دج</option>
+            <option value="حي غراسة" data-fee="400">حي غراسة — 400 دج</option>
+            <option value="حي 220 مسكن" data-fee="300">حي 220 مسكن — 300 دج</option>
+            <option value="حي قورة" data-fee="400">حي قورة — 400 دج</option>
+            <option value="الحي الرياضي" data-fee="350">الحي الرياضي — 350 دج</option>
+            <option value="حي المنقار" data-fee="450">حي المنقار — 450 دج</option>
+            <option value="عيسات إيدير" data-fee="300">عيسات إيدير — 300 دج</option>
+            <option value="البدر" data-fee="250">البدر — 250 دج</option>
+            <option value="بلاطو مار" data-fee="350">بلاطو مار — 350 دج</option>
+            <option value="gps" data-fee="500">موقع آخر / غير موجود (تحديد الموقع GPS)</option>
+          </select>
+
+          <!-- خانة GPS المخفية وتظهر عند اختيار "موقع آخر" -->
+          <div id="gpsGroup" class="gps-box hidden">
+            <span>لم تجد حيك؟ اضغط هنا لإرسال موقعك الدقيق:</span>
+            <button type="button" class="btn btn-gps" id="btnGps" onclick="getGPS()">تحديد وإرسال الموقع عبر GPS 📍</button>
+            <p id="gpsResult" style="margin-top:0.5ref; font-size:0.9rem; color:var(--accent);"></p>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="notes">ملاحظات إضافية</label>
+          <textarea id="notes" rows="2" placeholder="أي تفاصيل أخرى..."></textarea>
+        </div>
+
+        <div class="summary-box">
+          <span>مصاريف التوصيل: </span>
+          <span id="feeDisplay">300</span> دج
+        </div>
+
+        <button type="submit" class="btn btn-submit">إرسال الطلب عبر واتساب 💬</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const WHATSAPP_NUMBER = "213600000000"; // رقم الواتساب الخاص بك
+    let selectedItems = "";
+    let coords = "";
+
+    // البحث
+    document.getElementById('searchInput').addEventListener('input', function(e) {
+      const term = e.target.value.toLowerCase();
+      document.querySelectorAll('.card').forEach(card => {
+        const title = card.querySelector('.card-title').textContent.toLowerCase();
+        card.style.display = title.includes(term) ? 'flex' : 'none';
+      });
+    });
+
+    // التصنيفات
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        const cat = this.dataset.cat;
+        document.querySelectorAll('.card').forEach(card => {
+          card.style.display = (cat === 'all' || card.dataset.cat === cat) ? 'flex' : 'none';
+        });
+      });
+    });
+
+    // إضافة طلب
+    function addToOrder(name, price) {
+      selectedItems += `- ${name} (${price} دج)\n`;
+      alert('تمت إضافة: ' + name);
+    }
+
+    // التبديل بين التوصيل والاستلام
+    function toggleMode() {
+      const mode = document.querySelector('input[name="mode"]:checked').value;
+      const deliveryGroup = document.getElementById('deliveryGroup');
+      const feeDisplay = document.getElementById('feeDisplay');
+      
+      if (mode === 'pickup') {
+        deliveryGroup.classList.add('hidden');
+        document.getElementById('gpsGroup').classList.add('hidden');
+        feeDisplay.textContent = '0';
+      } else {
+        deliveryGroup.classList.remove('hidden');
+        checkGps();
+      }
+    }
+
+    // التحقق من تفعيل الـ GPS
+    function checkGps() {
+      const select = document.getElementById('neighborhood');
+      const option = select.options[select.selectedIndex];
+      const feeDisplay = document.getElementById('feeDisplay');
+      
+      feeDisplay.textContent = option.dataset.fee || '0';
+      
+      if (select.value === 'gps') {
+        document.getElementById('gpsGroup').classList.remove('hidden');
+      } else {
+        document.getElementById('gpsGroup').classList.add('hidden');
+        coords = '';
+      }
+    }
+
+    // التقاط موقع GPS
+    function getGPS() {
+      if (!navigator.geolocation) {
+        alert('المتصفح لا يدعم تحديد الموقع');
+        return;
+      }
+      document.getElementById('gpsResult').textContent = 'جاري تحديد الموقع...';
+      navigator.geolocation.getCurrentPosition(position => {
+        coords = `https://maps.google.com/?q=${position.coords.latitude},${position.coords.longitude}`;
+        document.getElementById('gpsResult').textContent = 'تم تحديد الموقع بنجاح! يمكن الإرسال.';
+      }, () => {
+        alert('تعذر تحديد الموقع. يرجى تفعيل الموقع في الهاتف');
+        document.getElementById('gpsResult').textContent = '';
+      });
+    }
+
+    // إرسال الطلب
+    document.getElementById('orderForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const name = document.getElementById('name').value;
+      const phone = document.getElementById('phone').value;
+      const mode = document.querySelector('input[name="mode"]:checked').value;
+      const fee = document.getElementById('feeDisplay').textContent;
+      const notes = document.getElementById('notes').value;
+
+      let locationText = mode === 'pickup' ? 'استلام من المكتب' : document.getElementById('neighborhood').value;
+      if (locationText === 'gps') {
+        if (!coords) {
+          alert('يرجى الضغط على زر تحديد الموقع عبر GPS');
+          return;
+        }
+        locationText = `موقع GPS: ${coords}`;
+      }
+
+      if (selectedItems === "") {
+        alert('يرجى إضافة منتج واحد على الأقل للطلب');
+        return;
+      }
+
+      const text = `*طلب جديد - بستان الساورة إكسبريس*\n\n` +
+                   `*الاسم:* ${name}\n` +
+                   `*الهاتف:* ${phone}\n` +
+                   `*طريقة الاستلام:* ${mode === 'delivery' ? 'توصيل للمنزل' : 'استلام من المكتب'}\n` +
+                   `*المكان:* ${locationText}\n` +
+                   `*مصاريف التوصيل:* ${fee} دج\n\n` +
+                   `*المنتجات المختارة:*\n${selectedItems}` +
+                   (notes ? `*ملاحظات:* ${notes}` : '');
+
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+      window.open(url, '_blank');
+    });
+  </script>
+</body>
+</html>
