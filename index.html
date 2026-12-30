@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بستان الساورة إكسبريس — متجر الخضار والفواكه</title>
+  <style>
+    :root {
+      --green-dark: #1f6f3b;
+      --green: #2e8b4e;
+      --green-light: #e9f5ed;
+      --bg: #f4f6f4;
+      --card: #ffffff;
+      --text: #1c241e;
+      --muted: #607066;
+      --border: #dfe6e1;
+      --accent: #f39c12;
+      --danger: #c0392b;
+      --shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 92px;
+    }
+
+    /* Header */
+    .hero {
+      background: linear-gradient(180deg, #d8eedf 0%, #eef7f0 100%);
+      border-bottom: 2px solid var(--border);
+      padding: 16px 14px 20px;
+      text-align: center;
+      position: relative;
+    }
+
+    .hero-top-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1120px;
+      margin: 0 auto 8px;
+      gap: 8px;
+    }
+
+    .admin-btn {
+      background: #fff;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .zone-pill {
+      background: #fff;
+      color: var(--green-dark);
+      border: 1px solid #bfe0ca;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .brand-title {
+      font-size: clamp(1.7rem, 4vw, 2.4rem);
+      font-weight: 900;
+      color: var(--green-dark);
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      margin-top: 4px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #2c3e33;
+    }
+
+    .search-wrap {
+      max-width: 680px;
+      margin: 14px auto 12px;
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 12px 18px 12px 58px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 0.96rem;
+      outline: none;
+    }
+
+    .cart-badge-btn {
+      position: absolute;
+      left: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .wa-hero-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--green);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 800;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 0.98rem;
+      box-shadow: var(--shadow);
+    }
+
+    /* Categories */
+    .categories {
+      max-width: 1120px;
+      margin: 14px auto 8px;
+      padding: 0 12px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .cat-btn {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.86rem;
+      color: var(--text);
+      transition: 0.2s;
+    }
+
+    .cat-btn.active {
+      border-color: var(--green);
+      background: var(--green-light);
+      color: var(--green-dark);
+    }
+
+    .cat-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #f2f7f3;
+      display: grid;
+      place-items: center;
+      font-size: 1.3rem;
+    }
+
+    /* Products Grid */
+    .products-grid {
+      max-width: 1120px;
+      margin: 12px auto 0;
+      padding: 0 12px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 900px) {
+      .products-grid { grid-template-columns: repeat(2, minmax(0, 1fr
