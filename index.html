@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بستان الساورة إكسبريس</title>
+  <style>
+    :root {
+      --green: #1f7a3e;
+      --green-dark: #14532d;
+      --bg: #f4f7f4;
+      --card: #ffffff;
+      --text: #1b241e;
+      --muted: #607066;
+      --border: #dce6df;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 80px; }
+
+    header {
+      background: linear-gradient(135deg, var(--green-dark), var(--green));
+      color: #fff;
+      padding: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 { margin: 0; font-size: 1.2rem; }
+    
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+    .cart-btn, .admin-btn {
+      background: #fff;
+      color: var(--green-dark);
+      border: 0;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .container { max-width: 1200px; margin: 16px auto; padding: 0 12px; }
+    .section-title { margin: 20px 0 12px; font-size: 1.15rem; color: var(--green-dark); font-weight: 800; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+      gap: 10px;
+    }
+    .product-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .product-card img {
+      width: 100%;
+      height: 95px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #f0f7f3;
+    }
+    .p-name { font-weight: 700; font-size: 0.88rem; margin: 6px 0 2px; }
+    .p-price { color: var(--green); font-weight: 800; font-size: 0.88rem; }
+    .p-stock { font-size: 0.72rem; color: var(--muted); margin-bottom: 6px; }
+    .qty-row { display: flex; gap: 4px; align-items: center; }
+    .qty-row button {
+      width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border);
+      background: #f8fbf9; font-weight: 800; cursor: pointer;
+    }
+    .qty-row span { flex: 1; text-align: center; font-weight: 700; font-size: 0.9rem; }
+
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+      z-index: 50; padding: 14px; overflow-y: auto;
+    }
+    .modal.open { display: flex; align-items: flex-start; justify-content: center; }
+    .modal-box {
+      background: #fff; width: 100%; max-width: 520px; border-radius: 14px;
+      padding: 18px; margin-top: 20px;
+    }
+    .tabs { display: flex; gap: 8px; margin: 12px 0; }
+    .tabs button {
+      flex: 1; padding: 10px; border-radius: 9px; border: 1px solid var(--border);
+      background: #f6f9f7; font-weight: 700; cursor: pointer;
+    }
+    .tabs button.active { background: var(--green); color: #fff; border-color: var(--green); }
+
+    label { display: block; font-size: 0.85rem; font-weight: 700; margin: 10px 0 4px; }
+    input, select, textarea {
+      width: 100%; padding: 10px; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 0.92rem;
+    }
+    .suggestions {
+      border: 1px solid var(--border); border-radius: 8px; max-height: 140px;
+      overflow-y: auto; background: #fff; margin-top: 4px;
+    }
+    .suggestions div { padding: 8px 10px; cursor: pointer; font-size: 0.88rem; }
+    .suggestions div:hover { background: #eaf5ee; }
+
+    .summary-box {
+      background: #f4f8f5; border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px; margin-top: 14px;
+    }
+    .total-line { font-size: 1.15rem; font-weight: 900; color: var(--green-dark); }
+    .actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+    .btn-primary {
+      flex: 1; background: var(--green); color: #fff; border: 0;
+      padding: 12px; border-radius: 9px; font-weight: 800; cursor: pointer;
+    }
+    .btn-secondary {
+      flex: 1; background: #1b241e; color: #fff; border: 0;
+      padding: 12px; border-radius: 9px; font-weight: 800; cursor: pointer;
+    }
+    .btn-close {
+      background: #e5ece7; color: #1b241e; border: 0;
+      padding: 8px 12px; border-radius: 8px; font-weight: 700; cursor: pointer;
+    }
+    .office-box {
+      background: #fff8e7; border: 1px solid #f0d58c; border-radius: 9px;
+      padding: 12px; margin-top: 10px; font-size: 0.9rem;
+    }
+    .admin-item {
+      display: grid; grid-template-columns: 1fr 0.8fr 0.8fr 1.2fr;
+      gap: 6px; align-items: center; margin-bottom: 10px; border-bottom: 1px solid #eee; padding-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>بستان الساورة إكسبريس</h1>
+  <div class="header-actions">
+    <button class="cart-btn" onclick="openCheckout()">الطلب (<span id="cartCount">0</span>)</button>
+    <button class="admin-btn" onclick="openAdminGate()">⚙️</button>
+  </div>
+</header>
+
+<main class="container">
+  <div class="section-title">الفواكه</div>
+  <div class="grid" id="fruitsGrid"></div>
+
+  <div class="section-title">الفواكه الاستوائية</div>
+  <div class="grid" id="tropicalGrid"></div>
+
+  <div class="section-title">الخضروات</div>
+  <div class="grid" id="vegGrid"></div>
+</main>
+
+<!-- نافذة الطلب -->
+<div class="modal" id="checkoutModal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="margin:0;">إتمام الطلب</h3>
+      <button class="btn-close" onclick="closeModal('checkoutModal')">إغلاق</button>
+    </div>
+
+    <div class="tabs">
+      <button id="tabDelivery" class="active" onclick="setDeliveryMode('delivery')">توصيل للمنزل</button>
+      <button id="tabPickup" onclick="setDeliveryMode('pickup')">استلام المكتب (0 دج)</button>
+    </div>
+
+    <div id="deliveryFields">
+      <label>ابحث عن حيك في ولاية بشار</label>
+      <input type="text" id="areaSearch" placeholder="مثال: حي السلام، دبدابة، بشار الجديد..." oninput="renderSuggestions()" />
+      <div class="suggestions" id="areaSuggestions" style="display:none;"></div>
+
+      <div id="manualAreaBox" style="display:none; margin-top: 10px;">
+        <label>لم تجد حيك؟ اكتب اسم المكان</label>
+        <input type="text" id="manualAreaName" placeholder="اسم الحي أو المكان" />
+        <button type="button" class="btn-secondary" style="margin-top:8px;" onclick="getGpsLocation()">استخدام موقعي الحالي (GPS)</button>
+        <input type="text" id="customerGps" readonly placeholder="الإحداثيات/العنوان سيتم رصده تلقائياً" style="margin-top:8px; background:#f0f0f0;" />
+      </div>
+    </div>
+
+    <div id="pickupFields" style="display:none;">
+      <div class="office-box">
+        <strong>موقع استلام الطلب من المكتب:</strong>
+        <div>مستشفى دار الحكيم، بشار</div>
+      </div>
+    </div>
+
+    <label>اسم الزبون</label>
+    <input type="text" id="customerName" placeholder="الاسم الكامل" />
+
+    <label>رقم هاتف الزبون</label>
+    <input type="tel" id="customerPhone" placeholder="05 / 06 / 07..." />
+
+    <div class="summary-box">
+      <div style="font-size:0.88rem; color:var(--muted); margin-bottom: 4px;">تفاصيل الحساب:</div>
+      <div class="total-line">السعر الكلي: <span id="totalPriceDisplay">0</span> دج</div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-primary" onclick="sendOrder('whatsapp')">إرسال عبر واتساب</button>
+      <button class="btn-secondary" onclick="sendOrder('sms')">إرسال عبر SMS</button>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة الإعدادات -->
+<div class="modal" id="adminModal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="margin:0;">إعدادات المتجر</h3>
+      <button class="btn-close" onclick="closeModal('adminModal')">إغلاق</button>
+    </div>
+
+    <h4 style="margin:14px 0 6px;">تعديل الأسعار والكميات والصور</h4>
+    <div id="adminProductsList"></div>
+
+    <h4 style="margin:16px 0 6px;">إضافة منتج جديد</h4>
+    <input type="text" id="newProdName" placeholder="اسم المنتج" />
+    <div style="display:flex;gap:8px;margin-top:6px;">
+      <select id="newProdCat">
+        <option value="fruits">الفواكه</option>
+        <option value="tropical">الفواكه الاستوائية</option>
+        <option value="veg">الخضروات</option>
+      </select>
+      <input type="number" id="newProdPrice" placeholder="السعر (دج)" />
+      <input type="number" id="newProdStock" placeholder="الكمية" />
+    </div>
+    <button class="btn-primary" style="margin-top:10px;" onclick="addNewProduct()">إضافة المنتج</button>
+  </div>
+</div>
+
+<script>
+  const STORE_PHONE = "213658989554";
+  const SMS_PHONE = "0658989554";
+
+  // قائمة موسعة لأحياء بشار
+  const BECHAR_AREAS = [
+    { name: "وسط مدينة بشار", fee: 200 },
+    { name: "حي السلام", fee: 250 },
+    { name: "حي كدية", fee: 300 },
+    { name: "بشار الجديد", fee: 350 },
+    { name: "حي الحطاب", fee: 250 },
+    { name: "حي دبدابة", fee: 300 },
+    { name: "حي بوزيان", fee: 300 },
+    { name: "حي النصر", fee: 250 },
+    { name: "حي المستقبل", fee: 350 },
+    { name: "حي 5 جويلية", fee: 250 },
+    { name: "حي 1 نوفمبر", fee: 250 },
+    { name: "حي المطار", fee: 400 },
+    { name: "حي القنادسة", fee: 500 },
+    { name: "حي تاغيت", fee: 600 },
+    { name: "حي المعدر", fee: 350 },
+    { name: "حي المحادين", fee: 400 },
+    { name: "حي بشار القديم", fee: 250 },
+    { name: "حي السعادة", fee: 300 },
+    { name: "حي البيض", fee: 350 },
+    { name: "حي الاستقلال", fee: 300 },
+    { name: "المنطقة الصناعية", fee: 450 },
+    { name: "حي المنظر الجميل", fee: 350 },
+    { name: "أخرى (تحديد عبر GPS)", fee: 400, isManual: true }
+  ];
+
+  const DEFAULT_PRODUCTS = [
+    { id: 1, cat: "fruits", name: "التفاح", price: 250, stock: 20, img: "" },
+    { id: 2, cat: "fruits", name: "البرتقال", price: 150, stock: 25, img: "" },
+    { id: 3, cat: "fruits", name: "المندرين", price: 200, stock: 20, img: "" },
+    { id: 4, cat: "fruits", name: "رمان", price: 150, stock: 15, img: "" },
+    { id: 5, cat: "fruits", name: "الليمون", price: 150, stock: 25, img: "" },
+    { id: 6, cat: "fruits", name: "لمجة أطفال", price: 200, stock: 15, img: "" },
+    { id: 7, cat: "tropical", name: "المانجو", price: 1000, stock: 10, img: "" },
+    { id: 8, cat: "tropical", name: "الأفوكادو", price: 800, stock: 10, img: "" },
+    { id: 9, cat: "tropical", name: "الكيوي", price: 700, stock: 12, img: "" },
+    { id: 10, cat: "tropical", name: "الأناناس", price: 1500, stock: 8, img: "" },
+    { id: 11, cat: "veg", name: "لوبيا", price: 200, stock: 20, img: "" },
+    { id: 12, cat: "veg", name: "فلفل", price: 200, stock: 20, img: "" },
+    { id: 13, cat: "veg", name: "فول", price: 200, stock: 20, img: "" },
+    { id: 14, cat: "veg", name: "الجلبان", price: 200, stock: 20, img: "" },
+    { id: 15, cat: "veg", name: "بصل", price: 200, stock: 30, img: "" },
+    { id: 16, cat: "veg", name: "جزر", price: 150, stock: 30, img: "" },
+    { id: 17, cat: "veg", name: "خيار", price: 150, stock: 25, img: "" },
+    { id: 18, cat: "veg", name: "كورجات", price: 150, stock: 25, img: "" },
+    { id: 19, cat: "veg", name: "فلفل حار", price: 150, stock: 25, img: "" },
+    { id: 20, cat: "veg", name: "لفت", price: 150, stock: 20, img: "" },
+    { id: 21, cat: "veg", name: "طماطم", price: 150, stock: 30, img: "" },
+    { id: 22, cat: "veg", name: "البطاطا الحلوة", price: 200, stock: 20, img: "" },
+    { id: 23, cat: "veg", name: "البطاطا", price: 200, stock: 35, img: "" },
+    { id: 24, cat: "veg", name: "اليقطين", price: 100, stock: 20, img: "" },
+    { id: 25, cat: "veg", name: "الثوم", price: 300, stock: 20, img: "" },
+    { id: 26, cat: "veg", name: "السفرجل", price: 300, stock: 15, img: "" },
+    { id: 27, cat: "veg", name: "الباذنجان", price: 150, stock: 20, img: "" }
+  ];
+
+  let products = JSON.parse(localStorage.getItem("saoura_products") || "null") || DEFAULT_PRODUCTS;
+  let cart = {};
+  let deliveryMode = "delivery";
+  let selectedArea = null;
+
+  function saveProducts() {
+    localStorage.setItem("saoura_products", JSON.stringify(products));
+  }
+
+  function renderProducts() {
+    const grids = {
+      fruits: document.getElementById("fruitsGrid"),
+      tropical: document.getElementById("tropicalGrid"),
+      veg: document.getElementById("vegGrid")
+    };
+    Object.values(grids).forEach(g => g.innerHTML = "");
+
+    products.forEach(p => {
+      const qty = cart[p.id] || 0;
+      const card = document.createElement("div");
+      card.className = "product-card";
+      card.innerHTML = `
+        <img src="${p.img || 'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22150%22 height=%22100%22><rect width=%22150%22 height=%22100%22 fill=%22%23e6f0e9%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%231f7a3e%22 font-size=%2214%22>' + encodeURIComponent(p.name) + '</text></svg>'}" alt="${p.name}" />
+        <div class="p-name">${p.name}</div>
+        <div class="p-price">${p.price} دج</div>
+        <div class="p-stock">${p.stock > 0 ? 'متوفر' : 'نفذت'}</div>
+        <div class="qty-row">
+          <button onclick="changeQty(${p.id}, -1)">-</button>
+          <span>${qty}</span>
+          <button onclick="changeQty(${p.id}, 1)">+</button>
+        </div>
+      `;
+      grids[p.cat].appendChild(card);
+    });
+    updateCartBadge();
+  }
+
+  function changeQty(id, delta) {
+    const p = products.find(x => x.id === id);
+    if (!p) return;
+    const current = cart[id] || 0;
+    const next = current + delta;
+    if (next < 0) return;
+    if (next > p.stock) {
+      alert("الكمية المطلوبة غير متوفرة حالياً.");
+      return;
+    }
+    if (next === 0) delete cart[id];
+    else cart[id] = next;
+    renderProducts();
+  }
+
+  function updateCartBadge() {
+    const totalQty = Object.values(cart).reduce((a, b) => a + b, 0);
+    document.getElementById("cartCount").textContent = totalQty;
+  }
+
+  function openCheckout() {
+    updateSummary();
+    document.getElementById("checkoutModal").classList.add("open");
+  }
+
+  function setDeliveryMode(mode) {
+    deliveryMode = mode;
+    document.getElementById("tabDelivery").classList.toggle("active", mode === "delivery");
+    document.getElementById("tabPickup").classList.toggle("active", mode === "pickup");
+    document.getElementById("deliveryFields").style.display = mode === "delivery" ? "block" : "none";
+    document.getElementById("pickupFields").style.display = mode === "pickup" ? "block" : "none";
+    updateSummary();
+  }
+
+  function renderSuggestions() {
+    const q = document.getElementById("areaSearch").value.trim();
+    const box = document.getElementById("areaSuggestions");
+    if (!q) { box.style.display = "none"; return; }
+    const matches = BECHAR_AREAS.filter(a => a.name.includes(q));
+    box.innerHTML = "";
+    matches.forEach(a => {
+      const div = document.createElement("div");
+      div.textContent = a.name;
+      div.onclick = () => {
+        selectedArea = a;
+        document.getElementById("areaSearch").value = a.name;
+        box.style.display = "none";
+        document.getElementById("manualAreaBox").style.display = a.isManual ? "block" : "none";
+        updateSummary();
+      };
+      box.appendChild(div);
+    });
+    box.style.display = matches.length ? "block" : "none";
+  }
+
+  function getGpsLocation() {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition((position) => {
+        const coords = `خط العرض: ${position.coords.latitude.toFixed(4)}, خط الطول: ${position.coords.longitude.toFixed(4)}`;
+        document.getElementById("customerGps").value = coords;
+        updateSummary();
+      }, () => {
+        alert("تعذر الوصول للموقع. يرجى إدخال العنوان يدوياً.");
+      });
+    } else {
+      alert("متصفحك لا يدعم تحديد الموقع.");
+    }
+  }
+
+  function updateSummary() {
+    let itemsTotal = 0;
+    Object.entries(cart).forEach(([id, qty]) => {
+      const p = products.find(x => x.id === Number(id));
+      if (p) itemsTotal += p.price * qty;
+    });
+
+    let deliveryFee = 0;
+    if (deliveryMode === "delivery") {
+      deliveryFee = selectedArea ? selectedArea.fee : 400;
+    }
+
+    document.getElementById("totalPriceDisplay").textContent = itemsTotal + deliveryFee;
+  }
+
+  function buildOrderMessage() {
+    const name = document.getElementById("customerName").value.trim() || "زبون";
+    const phone = document.getElementById("customerPhone").value.trim() || "غير مذكور";
+    const lines = [];
+    let itemsTotal = 0;
+    Object.entries(cart).forEach(([id, qty]) => {
+      const p = products.find(x => x.id === Number(id));
+      if (p) {
+        itemsTotal += p.price * qty;
+        lines.push(`- ${p.name}: ${qty}`);
+      }
+    });
+
+    let modeText = "استلام المكتب (0 دج)";
+    let deliveryFee = 0;
+    if (deliveryMode === "delivery") {
+      const areaName = selectedArea?.isManual
+        ? (document.getElementById("manualAreaName").value.trim() || "موقع مخصص")
+        : (selectedArea?.name || document.getElementById("areaSearch").value.trim() || "غير محدد");
+      const gps = document.getElementById("customerGps").value.trim();
+      deliveryFee = selectedArea ? selectedArea.fee : 400;
+      modeText = `توصيل منزلي - الحي: ${areaName}${gps ? " | GPS: " + gps : ""}`;
+    }
+
+    return [
+      "طلب جديد - بستان الساورة إكسبريس",
+      `الاسم: ${name}`,
+      `الهاتف: ${phone}`,
+      `الطريقة: ${modeText}`,
+      "المنتجات:",
+      ...lines,
+      `السعر الكلي: ${itemsTotal + deliveryFee} دج`
+    ].join("\n");
+  }
+
+  function sendOrder(channel) {
+    if (!Object.keys(cart).length) {
+      alert("اختر منتجاً واحداً على الأقل.");
+      return;
+    }
+    const msg = encodeURIComponent(buildOrderMessage());
+    if (channel === "whatsapp") {
+      window.open(`https://wa.me/${STORE_PHONE}?text=${msg}`, "_blank");
+    } else {
+      window.location.href = `sms:${SMS_PHONE}?body=${msg}`;
+    }
+  }
+
+  function openAdminGate() {
+    const code = prompt("أدخل الرمز السري:");
+    if (code === "1234") {
+      renderAdminProducts();
+      document.getElementById("adminModal").classList.add("open");
+    } else {
+      alert("رمز خاطئ!");
+    }
+  }
+
+  function renderAdminProducts() {
+    const box = document.getElementById("adminProductsList");
+    box.innerHTML = "";
+    products.forEach(p => {
+      const row = document.createElement("div");
+      row.className = "admin-item";
+      row.innerHTML = `
+        <span>${p.name}</span>
+        <input type="number" value="${p.price}" onchange="updateProdField(${p.id}, 'price', this.value)" placeholder="السعر" />
+        <input type="number" value="${p.stock}" onchange="updateProdField(${p.id}, 'stock', this.value)" placeholder="الكمية" />
+        <input type="file" accept="image/*" onchange="updateProdImage(${p.id}, this)" />
+      `;
+      box.appendChild(row);
+    });
+  }
+
+  function updateProdField(id, field, val) {
+    const p = products.find(x => x.id === id);
+    if (p) {
+      p[field] = Number(val);
+      saveProducts();
+      renderProducts();
+    }
+  }
+
+  function updateProdImage(id, input) {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const p = products.find(x => x.id === id);
+      if (p) {
+        p.img = reader.result;
+        saveProducts();
+        renderProducts();
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function addNewProduct() {
+    const name = document.getElementById("newProdName").value.trim();
+    const cat = document.getElementById("newProdCat").value;
+    const price = Number(document.getElementById("newProdPrice").value);
+    const stock = Number(document.getElementById("newProdStock").value);
+    if (!name || !price) return;
+    products.push({ id: Date.now(), cat, name, price, stock: stock || 0, img: "" });
+    saveProducts();
+    renderProducts();
+    renderAdminProducts();
+    document.getElementById("newProdName").value = "";
+    document.getElementById("newProdPrice").value = "";
+    document.getElementById("newProdStock").value = "";
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove("open");
+  }
+
+  renderProducts();
+</script>
+</body>
+</html>
