@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بستان الساورة إكسبريس — متجر الخضار والفواكه</title>
+  <style>
+    :root {
+      --green-dark: #1f6f3b;
+      --green: #2e8b4e;
+      --green-light: #e9f5ed;
+      --bg: #f4f6f4;
+      --card: #ffffff;
+      --text: #1c241e;
+      --muted: #607066;
+      --border: #dfe6e1;
+      --accent: #f39c12;
+      --shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 92px;
+    }
+
+    /* Header */
+    .hero {
+      background: linear-gradient(180deg, #d8eedf 0%, #eef7f0 100%);
+      border-bottom: 2px solid var(--border);
+      padding: 18px 16px 20px;
+      text-align: center;
+      position: relative;
+    }
+
+    .hero-top-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1120px;
+      margin: 0 auto 10px;
+      gap: 8px;
+    }
+
+    .settings-btn {
+      background: #fff;
+      color: var(--green-dark);
+      border: 1.5px solid var(--green);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .zone-pill {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .brand-title {
+      font-size: clamp(1.7rem, 4vw, 2.5rem);
+      font-weight: 900;
+      color: var(--green-dark);
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      margin-top: 4px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #2c3e33;
+    }
+
+    .search-wrap {
+      max-width: 680px;
+      margin: 14px auto 12px;
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 12px 18px 12px 54px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 0.98rem;
+      outline: none;
+    }
+
+    .cart-badge-btn {
+      position: absolute;
+      left: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .wa-hero-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--green);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 800;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 1rem;
+      box-shadow: var(--shadow);
+    }
+
+    /* Categories */
+    .categories {
+      max-width: 1120px;
+      margin: 16px auto 8px;
+      padding: 0 14px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .cat-btn {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--text);
+      transition: 0.2s;
+    }
+
+    .cat-btn.active {
+      border-color: var(--green);
+      background: var(--green-light);
+      color: var(--green-dark);
+    }
+
+    .cat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #f2f7f3;
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+    }
+
+    /* Products Grid (نوافذ صغيرة متجاورة للأطباق) */
+    .products-grid {
+      max-width: 1120px;
+      margin: 14px auto 0;
+      padding: 0 14px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .products-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tray-box {
+      background: linear-gradient(145deg, #f8fbf9, #e6eee9);
+      border: 1.5px dashed #b9cfc1;
+      border-radius: 12px;
+      height: 118px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tray-label {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: rgba(31, 111, 59, 0.9);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .tray-items {
+      font-size: 2.1rem;
+      letter-spacing: 2px;
+      line-height: 1.1;
+    }
+
+    .tray-base {
+      width: 78%;
+      height: 10px;
+      background: #ffffff;
+      border: 1px solid #cbd8cf;
+      border-radius: 0 0 10px 10px;
+      margin-top: 4px;
+    }
+
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+    }
+
+    .rating { color: var(--accent); font-weight: 800; white-space: nowrap; }
+    .title { font-weight: 800; text-align: right; }
+    .price { font-size: 0.88rem; font-weight: 700; color: var(--green-dark); }
+
+    .add-btn {
+      width: 100%;
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 8px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Sticky Bottom Bar */
+    .cart-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 2px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 40;
+    }
+
+    .cart-summary {
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .checkout-btn {
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Modal Settings */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 520px;
+      border-radius: 16px;
+      padding: 18px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal h2 { font-size: 1.2rem; color: var(--green-dark); margin-bottom: 12px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-weight: 700; font-size: 0.88rem; margin-bottom: 5px; }
+    .field select, .field input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+    }
+
+    .info-box {
+      background: var(--green-light);
+      border: 1px solid #bfe0ca;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      margin-bottom: 12px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .btn-secondary {
+      background: #eef2ef;
+      color: var(--text);
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hero">
+    <div class="hero-top-actions">
+      <button class="settings-btn" id="openSettingsBtn">⚙️ الإعدادات والأحياء</button>
+      <span class="zone-pill" id="currentZonePill">الحي: وسط المدينة • التوصيل: 200 دج</span>
+    </div>
+
+    <h1 class="brand-title">بستان الساورة إكسبريس</h1>
+    <p class="brand-sub">طبيعي، طازج، وبأسعار يومية — أطباق بشار</p>
+
+    <div class="search-wrap">
+      <input type="text" id="searchInput" class="search-input" placeholder="ابحث عن خضار أو فواكه..." />
+      <button class="cart-badge-btn" id="openSettingsCartBtn">🛒 <span id="headerCartCount">0</span></button>
+    </div>
+
+    <a class="wa-hero-btn" id="heroWaLink" href="https://wa.me/213658989554" target="_blank" rel="noopener">
+      لطلب الطلب عبر واتساب 0658989554
+    </a>
+  </header>
+
+  <nav class="categories" id="categoryBar">
+    <button class="cat-btn active" data-cat="all">
+      <span class="cat-icon">%</span>
+      <span>عروض اليوم</span>
+    </button>
+    <button class="cat-btn" data-cat="veg">
+      <span class="cat-icon">🥕</span>
+      <span>خضروات</span>
+    </button>
+    <button class="cat-btn" data-cat="tropical">
+      <span class="cat-icon">🍍</span>
+      <span>فواكه استوائية</span>
+    </button>
+    <button class="cat-btn" data-cat="fruit">
+      <span class="cat-icon">🍎</span>
+      <span>فواكه</span>
+    </button>
+  </nav>
+
+  <main class="products-grid" id="productsGrid"></main>
+
+  <footer class="cart-bar">
+    <div class="cart-summary">
+      <span>🛒 سلتك: <strong id="barCount">0</strong> أطباق</span>
+      <span>المنتجات: <strong id="barSubtotal">0</strong> دج</span>
+      <span>التوصيل: <strong id="barDelivery">200</strong> دج</span>
+      <span>المجموع: <strong id="barTotal">200</strong> دج</span>
+    </div>
+    <button class="checkout-btn" id="checkoutWaBtn">إتمام الطلب عبر واتساب 0658989554</button>
+  </footer>
+
+  <!-- نافذة الإعدادات، أحياء ولاية بشار، وحساب المسافة -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h2>⚙️ إعدادات التوصيل والموقع — ولاية بشار</h2>
+
+      <div class="field">
+        <label for="neighborhoodSelect">اختر الحي في ولاية بشار</label>
+        <select id="neighborhoodSelect"></select>
+      </div>
+
+      <div class="field">
+        <label for="distanceKmInput">المسافة التقريبية من نقطة الانطلاق (كم)</label>
+        <input type="number" id="distanceKmInput" min="1" max="60" step="0.5" />
+      </div>
+
+      <div class="field">
+        <label for="ratePerKmInput">تسعيرة الكيلومتر الواحد (دج / كم)</label>
+        <input type="number" id="ratePerKmInput" min="0" step="10" value="50" />
+      </div>
+
+      <div class="field">
+        <label for="addressNoteInput">تفاصيل إضافية للعنوان (اختياري)</label>
+        <input type="text" id="addressNoteInput" placeholder="مثال: قرب المسجد، الطابق الثاني..." />
+      </div>
+
+      <div class="info-box" id="deliveryPreviewBox">
+        رسوم التوصيل المحسوبة: <strong>200 دج</strong>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-secondary" id="locateBtn">📍 تحديد موقعي GPS</button>
+        <button class="btn-secondary" id="closeSettingsBtn">إغلاق</button>
+        <button class="checkout-btn" id="saveSettingsBtn">حفظ الإعدادات</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const WHATSAPP_PHONE = "213658989554";
+
+    // أحياء ولاية بشار مع مسافة افتراضية تقريبية من المركز
+    const BECHAR_NEIGHBORHOODS = [
+      { name: "وسط المدينة (بشار)", distanceKm: 2.0 },
+      { name: "حي الحمر", distanceKm: 3.5 },
+      { name: "حي بوكنانة", distanceKm: 4.0 },
+      { name: "حي السلام", distanceKm: 4.5 },
+      { name: "حي المستقبل", distanceKm: 5.0 },
+      { name: "حي دبدابة", distanceKm: 5.5 },
+      { name: "حي بشار الجديد", distanceKm: 6.5 },
+      { name: "حي النصر", distanceKm: 6.0 },
+      { name: "حي الكدية", distanceKm: 4.2 },
+      { name: "حي القادسية", distanceKm: 5.2 },
+      { name: "حي 5 جويلية", distanceKm: 3.8 },
+      { name: "حي 18 فيفري", distanceKm: 4.8 },
+      { name: "حي الوفاء", distanceKm: 6.2 },
+      { name: "حي سيدي عثمان", distanceKm: 7.5 },
+      { name: "حي المطار", distanceKm: 8.5 },
+      { name: "طريق العبادلة / الضواحي", distanceKm: 11.0 },
+      { name: "القنادسة (ضواحي)", distanceKm: 18.0 },
+      { name: "لحمر (ضواحي)", distanceKm: 28.0 }
+    ];
+
+    const PRODUCTS = [
+      { id: 1, name: "برتقال", cat: "fruit", price: 350, rating: "4.9", tray: "🍊🍊🍊🍊", label: "طبق 1.5 كغ" },
+      { id: 2, name: "طماطم حمراء طازجة", cat: "veg", price: 280, rating: "4.9", tray: "🍅🍅🍅🍅", label: "طبق 1 كغ" },
+      { id: 3, name: "مانجو استوائي", cat: "tropical", price: 950, rating: "4.9", tray: "🥭🥭🥭", label: "طبق ممتاز" },
+      { id: 4, name: "تفاح طازج", cat: "fruit", price: 550, rating: "4.9", tray: "🍏🍏🍏🍏", label: "طبق 1 كغ" },
+      { id: 5, name: "بطاطا", cat: "veg", price: 220, rating: "4.9", tray: "🥔🥔🥔🥔", label: "طبق 2 كغ" },
+      { id: 6, name: "كيوي", cat: "tropical", price: 780, rating: "4.9", tray: "🥝🥝🥝🥝", label: "طبق طازج" },
+      { id: 7, name: "جزر طازج", cat: "veg", price: 240, rating: "4.9", tray: "🥕🥕🥕🥕", label: "طبق 1 كغ" },
+      { id: 8, name: "فلفل حلو", cat: "veg", price: 320, rating: "4.9", tray: "🫑🌶️🫑", label: "طبق مشكل" },
+      { id: 9, name: "تشكيلة الطعام / الكسكس", cat: "veg", price: 600, rating: "5.0", tray: "🥕🎃🥔🥬", label: "طبق الكسكس" },
+      { id: 10, name: "كوسة وقرع", cat: "veg", price: 260, rating: "4.8", tray: "🥒🥒🎃", label: "طبق 1 كغ" },
+      { id: 11, name: "رمان الساورة", cat: "fruit", price: 480, rating: "4.9", tray: "🍎🍎🍎", label: "طبق موسمي" },
+      { id: 12, name: "أناناس استوائي", cat: "tropical", price: 850, rating: "4.8", tray: "🍍🍍", label: "طبق جاهز" }
+    ];
+
+    const state = {
+      category: "all",
+      search: "",
+      cart: {},
+      settings: {
+        neighborhood: BECHAR_NEIGHBORHOODS[0].name,
+        distanceKm: BECHAR_NEIGHBORHOODS[0].distanceKm,
+        baseFee: 100,
+        ratePerKm: 50,
+        addressNote: "",
+        coords: null
+      }
+    };
+
+    function calcDeliveryFee() {
+      const fee = state.settings.baseFee + (Number(state.settings.distanceKm || 0) * Number(state.settings.ratePerKm || 0));
+      return Math.round(fee / 10) * 10;
+    }
+
+    function renderCategories() {
+      document.querySelectorAll(".cat-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.cat === state.category);
+      });
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById("productsGrid");
+      const q = state.search.trim().toLowerCase();
+      const list = PRODUCTS.filter((p) => {
+        const matchCat = state.category === "all" || p.cat === state.category;
+        const matchQ = !q || p.name.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      grid.innerHTML = list.map((p) => {
+        const qty = state.cart[p.id] || 0;
+        return `
+          <article class="card">
+            <div class="tray-box">
+              <span class="tray-label">${p.label}</span>
+              <div class="tray-items">${p.tray}</div>
+              <div class="tray-base"></div>
+            </div>
+            <div class="card-meta">
+              <span class="title">${p.name}</span>
+              <span class="rating">★ ${p.rating}</span>
+            </div>
+            <div class="price">${p.price} دج / للطبق</div>
+            <button class="add-btn" onclick="addToCart(${p.id})">
+              🛒 أضف إلى السلة ${qty > 0 ? `(${qty})` : ""}
+            </button>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function addToCart(id) {
+      state.cart[id] = (state.cart[id] || 0) + 1;
+      renderProducts();
+      renderSummary();
+    }
+
+    function renderSummary() {
+      let count = 0;
+      let subtotal = 0;
+      for (const [id, qty] of Object.entries(state.cart)) {
+        const item = PRODUCTS.find((p) => p.id === Number(id));
+        if (item) {
+          count += qty;
+          subtotal += item.price * qty;
+        }
+      }
+      const delivery = count > 0 ? calcDeliveryFee() : 0;
+      const total = subtotal + delivery;
+
+      document.getElementById("headerCartCount").textContent = count;
+      document.getElementById("barCount").textContent = count;
+      document.getElementById("barSubtotal").textContent = subtotal;
+      document.getElementById("barDelivery").textContent = delivery;
+      document.getElementById("barTotal").textContent = total;
+      document.getElementById("currentZonePill").textContent =
+        `الحي: ${state.settings.neighborhood} • التوصيل: ${calcDeliveryFee()} دج`;
+    }
+
+    function populateSettingsModal() {
+      const sel = document.getElementById("neighborhoodSelect");
+      sel.innerHTML = BECHAR_NEIGHBORHOODS.map((n) =>
+        `<option value="${n.name}" data-dist="${n.distanceKm}">${n.name} (~${n.distanceKm} كم)</option>`
+      ).join("");
+      sel.value = state.settings.neighborhood;
+      document.getElementById("distanceKmInput").value = state.settings.distanceKm;
+      document.getElementById("ratePerKmInput").value = state.settings.ratePerKm;
+      document.getElementById("addressNoteInput").value = state.settings.addressNote;
+      updatePreviewBox();
+    }
+
+    function updatePreviewBox() {
+      const dist = Number(document.getElementById("distanceKmInput").value || 0);
+      const rate = Number(document.getElementById("ratePerKmInput").value || 0);
+      const fee = Math.round((state.settings.baseFee + dist * rate) / 10) * 10;
+      document.getElementById("deliveryPreviewBox").innerHTML =
+        `المسافة: <strong>${dist} كم</strong> — رسوم التوصيل المحسوبة: <strong>${fee} دج</strong>`;
+    }
+
+    function checkoutWhatsApp() {
+      const entries = Object.entries(state.cart).filter(([, qty]) => qty > 0);
+      if (!entries.length) {
+        alert("أضف طبقاً واحداً على الأقل إلى السلة قبل إتمام الطلب.");
+        return;
+      }
+
+      let subtotal = 0;
+      const lines = entries.map(([id, qty]) => {
+        const item = PRODUCTS.find((p) => p.id === Number(id));
+        const lineTotal = item.price * qty;
+        subtotal += lineTotal;
+        return `- ${item.name} (${item.label}) × ${qty} = ${lineTotal} دج`;
+      });
+
+      const delivery = calcDeliveryFee();
+      const total = subtotal + delivery;
+
+      const msg = [
+        "مرحباً بستان الساورة إكسبريس، أود تأكيد طلبي:",
+        ...lines,
+        `المجموع الفرعي: ${subtotal} دج`,
+        `الولاية: بشار`,
+        `الحي: ${state.settings.neighborhood}`,
+        `المسافة: ${state.settings.distanceKm} كم`,
+        `رسوم التوصيل: ${delivery} دج`,
+        state.settings.addressNote ? `ملاحظة العنوان: ${state.settings.addressNote}` : "",
+        state.settings.coords ? `الموقع: ${state.settings.coords}` : "",
+        `المجموع الكلي: ${total} دج`
+      ].filter(Boolean).join("\n");
+
+      const url = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(msg)}`;
+      window.open(url, "_blank", "noopener");
+    }
+
+    // Events
+    document.getElementById("categoryBar").addEventListener("click", (e) => {
+      const btn = e.target.closest(".cat-btn");
+      if (!btn) return;
+      state.category = btn.dataset.cat;
+      renderCategories();
+      renderProducts();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      state.search = e.target.value;
+      renderProducts();
+    });
+
+    const modal = document.getElementById("settingsModal");
+    const openModal = () => { populateSettingsModal(); modal.classList.add("open"); };
+    const closeModal = () => modal.classList.remove("open");
+
+    document.getElementById("openSettingsBtn").addEventListener("click", openModal);
+    document.getElementById("openSettingsCartBtn").addEventListener("click", openModal);
+    document.getElementById("closeSettingsBtn").addEventListener("click", closeModal);
+
+    document.getElementById("neighborhoodSelect").addEventListener("change", (e) => {
+      const opt = e.target.selectedOptions[0];
+      if (opt) {
+        document.getElementById("distanceKmInput").value = opt.dataset.dist;
+        updatePreviewBox();
+      }
+    });
+
+    document.getElementById("distanceKmInput").addEventListener("input", updatePreviewBox);
+    document.getElementById("ratePerKmInput").addEventListener("input", updatePreviewBox);
+
+    document.getElementById("locateBtn").addEventListener("click", () => {
+      if (!navigator.geolocation) return alert("المتصفح لا يدعم تحديد الموقع.");
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          state.settings.coords = `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
+          alert("تم حفظ إحداثيات موقعك بنجاح.");
+        },
+        () => alert("تعذر الوصول إلى الموقع الحالي.")
+      );
+    });
+
+    document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+      state.settings.neighborhood = document.getElementById("neighborhoodSelect").value;
+      state.settings.distanceKm = parseFloat(document.getElementById("distanceKmInput").value || "0");
+      state.settings.ratePerKm = parseFloat(document.getElementById("ratePerKmInput").value || "0");
+      state.settings.addressNote = document.getElementById("addressNoteInput").value.trim();
+      closeModal();
+      renderSummary();
+    });
+
+    document.getElementById("checkoutWaBtn").addEventListener("click", checkoutWhatsApp);
+
+    // Init
+    renderCategories();
+    renderProducts();
+    renderSummary();
+  </script>
+</body>
+</html>
