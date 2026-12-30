@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بستان الساورة إكسبريس</title>
+  <style>
+    :root {
+      --green: #16a34a;
+      --green-dark: #14532d;
+      --bg: #f3f7f4;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 96px; }
+
+    header {
+      background: linear-gradient(135deg, var(--green-dark), var(--green));
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 4px 14px rgba(20, 83, 45, 0.2);
+    }
+    .brand h1 { margin: 0; font-size: 1.15rem; font-weight: 900; }
+    .brand p { margin: 2px 0 0; font-size: 0.78rem; opacity: 0.9; }
+    .header-actions { display: flex; gap: 8px; }
+    .btn-top {
+      border: 0; border-radius: 10px; padding: 8px 12px;
+      font-weight: 800; cursor: pointer; font-size: 0.85rem;
+      background: #fff; color: var(--green-dark);
+    }
+
+    .container { max-width: 1120px; margin: 14px auto; padding: 0 12px; }
+
+    .filter-bar {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .filter-bar::-webkit-scrollbar { display: none; }
+    .filter-btn {
+      background: #fff; border: 1px solid var(--border); border-radius: 999px;
+      padding: 8px 16px; font-weight: 800; font-size: 0.86rem;
+      color: var(--text); cursor: pointer; white-space: nowrap;
+    }
+    .filter-btn.active {
+      background: var(--green-dark); color: #fff; border-color: var(--green-dark);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    @media (max-width: 900px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 600px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 8px; display: flex; flex-direction: column; justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .card img {
+      width: 100%; height: 110px; object-fit: cover; border-radius: 10px;
+      background: #eef6f0;
+    }
+    .name { font-weight: 800; font-size: 0.92rem; margin: 8px 0 2px; }
+    .meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .price { color: var(--green-dark); font-weight: 900; font-size: 0.9rem; }
+    .stock { font-size: 0.72rem; color: var(--muted); }
+
+    .qty { display: flex; align-items: center; gap: 6px; }
+    .qty button {
+      width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border);
+      background: #f4f8f5; font-weight: 900; font-size: 1rem; cursor: pointer;
+      color: var(--green-dark);
+    }
+    .qty span { flex: 1; text-align: center; font-weight: 800; }
+
+    .bottom-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 25;
+      background: #fff; border-top: 1px solid var(--border);
+      padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 -4px 16px rgba(0,0,0,0.06);
+    }
+    .checkout-btn {
+      background: var(--green); color: #fff; border: 0; border-radius: 12px;
+      padding: 11px 18px; font-weight: 900; font-size: 0.95rem; cursor: pointer;
+    }
+
+    .modal {
+      display: none; position: fixed; inset: 0; z-index: 60;
+      background: rgba(0,0,0,0.55); padding: 14px; overflow-y: auto;
+    }
+    .modal.open { display: flex; align-items: flex-start; justify-content: center; }
+    .modal-box {
+      background: #fff; width: 100%; max-width: 580px; border-radius: 16px;
+      padding: 18px; margin-top: 18px;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .close-btn { border: 0; background: #eef2f0; border-radius: 8px; padding: 6px 12px; font-weight: 800; cursor: pointer; }
+
+    .tabs { display: flex; gap: 8px; margin: 10px 0; }
+    .tabs button {
+      flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: #f8faf9; font-weight: 800; cursor: pointer;
+    }
+    .tabs button.active { background: var(--green-dark); color: #fff; border-color: var(--green-dark); }
+
+    label { display: block; font-size: 0.84rem; font-weight: 800; margin: 10px 0 4px; }
+    input, select, textarea {
+      width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.92rem;
+    }
+    textarea { resize: vertical; min-height: 68px; }
+    .note-actions, .gps-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+    .btn-reset-note, .btn-reset-gps {
+      border: 1px solid #d1d5db; background: #f9fafb; color: #374151;
+      border-radius: 8px; padding: 6px 10px; font-size: 0.8rem; font-weight: 800; cursor: pointer;
+    }
+    .btn-reset-note:hover, .btn-reset-gps:hover { background: #eef2f7; }
+    .note-match {
+      margin-top: 6px; padding: 8px 10px; border-radius: 10px;
+      background: #ecfdf5; border: 1px solid #a7f3d0; color: var(--green-dark);
+      font-size: 0.82rem; font-weight: 700; display: none;
+    }
+    .suggestions {
+      border: 1px solid var(--border); border-radius: 10px; max-height: 170px;
+      overflow-y: auto; margin-top: 4px; background: #fff;
+    }
+    .suggestions div { padding: 8px 10px; cursor: pointer; font-size: 0.88rem; display: flex; justify-content: space-between; }
+    .suggestions div:hover { background: #eaf7ee; }
+
+    .summary {
+      background: #f4f9f5; border: 1px solid #cfe6d6; border-radius: 12px;
+      padding: 12px; margin-top: 12px; font-size: 0.92rem;
+    }
+    .summary .row { display: flex; justify-content: space-between; margin: 4px 0; }
+    .summary .total { font-size: 1.12rem; font-weight: 900; color: var(--green-dark); border-top: 1px dashed #b9d8c4; padding-top: 8px; margin-top: 8px; }
+
+    .actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .btn-wa { flex: 1; background: #16a34a; color: #fff; border: 0; border-radius: 10px; padding: 12px; font-weight: 900; cursor: pointer; }
+    .btn-sms { flex: 1; background: #111827; color: #fff; border: 0; border-radius: 10px; padding: 12px; font-weight: 900; cursor: pointer; }
+    .btn-gps { margin-top: 8px; width: 100%; background: #0f766e; color: #fff; border: 0; border-radius: 10px; padding: 10px; font-weight: 800; cursor: pointer; }
+    .btn-reset-products {
+      width: 100%; margin-top: 8px; background: #fef2f2; color: #991b1b;
+      border: 1px solid #fecaca; border-radius: 10px; padding: 10px;
+      font-weight: 800; cursor: pointer;
+    }
+    .btn-reset-products:hover { background: #fee2e2; }
+
+    .admin-row {
+      display: grid; grid-template-columns: 1.2fr 0.75fr 0.65fr 1fr auto;
+      gap: 6px; align-items: center; padding: 8px 0; border-bottom: 1px solid #f0f0f0; font-size: 0.82rem;
+    }
+    .btn-del {
+      border: 1px solid #fecaca; background: #fef2f2; color: #b91c1c;
+      border-radius: 8px; padding: 6px 10px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .btn-del:hover { background: #fee2e2; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>بستان الساورة إكسبريس</h1>
+    <p>توصيل بدراجة نارية داخل ولاية بشار</p>
+  </div>
+  <div class="header-actions">
+    <button class="btn-top" onclick="openCheckout()">الطلب (<span id="topCount">0</span>)</button>
+    <button class="btn-top" onclick="openAdmin()">⚙️</button>
+  </div>
+</header>
+
+<main class="container">
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="setCat('all', this)">الكل</button>
+    <button class="filter-btn" onclick="setCat('veg', this)">الخضروات والتشكيلات</button>
+    <button class="filter-btn" onclick="setCat('fruits', this)">الفواكه</button>
+    <button class="filter-btn" onclick="setCat('tropical', this)">الفواكه الاستوائية</button>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<div class="bottom-bar">
+  <div><strong>المختار:</strong> <span id="bottomCount">0</span> عناصر</div>
+  <button class="checkout-btn" onclick="openCheckout()">إتمام الطلب</button>
+</div>
+
+<!-- نافذة الطلب -->
+<div class="modal" id="checkoutModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 style="margin:0;">إتمام الطلب</h3>
+      <button class="close-btn" onclick="closeModal('checkoutModal')">إغلاق</button>
+    </div>
+
+    <div class="tabs">
+      <button id="tabDelivery" class="active" onclick="setMode('delivery')">توصيل منزلي (دراجة نارية)</button>
+      <button id="tabPickup" onclick="setMode('pickup')">استلام من المكتب (0 دج)</button>
+    </div>
+
+    <div id="deliveryBox">
+      <label>اختر أو ابحث عن حيك أو معلم قريب (مستشفى، مدرسة، ملعب، متجر)</label>
+      <input id="areaInput" placeholder="اكتب الحرف الأول (مثال: س، 600، 1500، مستشفى، ملعب)..." oninput="renderAreas()" />
+      <div class="suggestions" id="areaList" style="display:none;"></div>
+
+      <label for="landmarkNote">ملاحظات المعلم القريب (تقدير تلقائي للنقل)</label>
+      <textarea id="landmarkNote" placeholder="في حال عدم توفر اسم الحي، اذكر معلماً قريباً مثل: متجر، مدرسة، مسجد، ملعب، أو مستشفى..." oninput="evaluateLandmarkNote()"></textarea>
+      <div class="note-actions">
+        <button type="button" class="btn-reset-note" onclick="resetLandmarkEstimate()">إعادة ضبط تقدير المعلم</button>
+      </div>
+      <div class="note-match" id="noteMatch"></div>
+
+      <button type="button" class="btn-gps" onclick="detectGPS()">الحي غير موجود؟ تحديد عبر GPS وحساب النقل تلقائياً</button>
+      <input id="gpsInfo" readonly placeholder="لم يتم تفعيل GPS بعد" style="margin-top:8px; background:#f3f4f6;" />
+      <div class="gps-actions">
+        <button type="button" class="btn-reset-gps" onclick="resetGPS()">إعادة ضبط GPS</button>
+      </div>
+    </div>
+
+    <div id="pickupBox" style="display:none; background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:10px; margin-top:8px;">
+      <strong>نقطة الاستلام الرئيسية:</strong> مدرسة بن سالم سالم، بشار.
+    </div>
+
+    <label>اسم الزبون</label>
+    <input id="custName" placeholder="الاسم الكامل" />
+
+    <label>رقم الهاتف</label>
+    <input id="custPhone" type="tel" placeholder="05 / 06 / 07..." />
+
+    <div class="summary">
+      <div class="row"><span>رسوم التوصيل (دراجة نارية):</span><strong><span id="feeVal">0</span> دج</strong></div>
+      <div class="row total"><span>السعر الكلي:</span><span><span id="totalVal">0</span> دج</span></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-wa" onclick="sendOrder('wa')">إرسال عبر واتساب</button>
+      <button class="btn-sms" onclick="sendOrder('sms')">إرسال عبر SMS</button>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة الإعدادات -->
+<div class="modal" id="adminModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 style="margin:0;">إعدادات المتجر (1234)</h3>
+      <button class="close-btn" onclick="closeModal('adminModal')">إغلاق</button>
+    </div>
+    <div id="adminList"></div>
+    <button type="button" class="btn-reset-products" onclick="resetDefaultProducts()">إعادة ضبط المنتجات الافتراضية</button>
+    <h4 style="margin:14px 0 6px;">إضافة منتج جديد</h4>
+    <input id="newName" placeholder="اسم المنتج" />
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-top:6px;">
+      <select id="newCat">
+        <option value="veg">خضروات وتشكيلات</option>
+        <option value="fruits">فواكه</option>
+        <option value="tropical">استوائية</option>
+      </select>
+      <input id="newPrice" type="number" placeholder="السعر (دج)" />
+      <input id="newStock" type="number" placeholder="الكمية" />
+    </div>
+    <button class="btn-wa" style="width:100%; margin-top:8px;" onclick="addProduct()">إضافة</button>
+  </div>
+</div>
+
+<script>
+  const WA_PHONE = "213658989554";
+  const SMS_PHONE = "0658989554";
+  const STORAGE_KEY = "saoura_v8_products";
+
+  // المرجع المعتمد: مدرسة بن سالم سالم، بشار
+  const REF_ORIGIN = { lat: 31.6400, lng: -2.2275 };
+  const BECHAR_BOUNDS = { minLat: 28.5, maxLat: 32.6, minLng: -3.8, maxLng: 0.2 };
+
+  // تسعيرة الدراجة النارية داخل ولاية بشار:
+  // الأقرب: 150 دج | المتوسط: 200 دج | الأبعد: 250 دج | الأبعد جداً: 300 دج | خارج بشار: 500 دج
+  const AREAS = [
+    { name: "مدرسة بن سالم سالم (المرجع)", fee: 0 },
+    { name: "وسط مدينة بشار (المركز)", fee: 150 },
+    { name: "حي 600 مسكن", fee: 150 },
+    { name: "حي 200 مسكن", fee: 150 },
+    { name: "حي 5 جويلية", fee: 150 },
+    { name: "حي 1 نوفمبر", fee: 150 },
+    { name: "حي النصر", fee: 150 },
+    { name: "حي البدر", fee: 150 },
+    { name: "حي القدس", fee: 150 },
+    { name: "حي الصفاء", fee: 150 },
+    { name: "مقر الولاية", fee: 150 },
+    { name: "البلدية القديمة", fee: 150 },
+    { name: "مديرية التربية", fee: 150 },
+    { name: "ثانوية عمير بن وهب", fee: 150 },
+    { name: "متوسطة باستور", fee: 150 },
+    { name: "المسجد الكبير", fee: 150 },
+    { name: "سوق الرحمة / السوق المغطى", fee: 150 },
+    { name: "ملعب 20 أوت 1955", fee: 150 },
+    { name: "مستشفى دار الحكيم", fee: 150 },
+    { name: "المستشفى العسكري ببشار", fee: 150 },
+
+    { name: "حي السلام", fee: 200 },
+    { name: "حي 1500 مسكن", fee: 200 },
+    { name: "حي 800 مسكن", fee: 200 },
+    { name: "حي 1000 مسكن", fee: 200 },
+    { name: "حي 400 مسكن", fee: 200 },
+    { name: "حي 1200 مسكن", fee: 200 },
+    { name: "حي 300 مسكن", fee: 200 },
+    { name: "حي 500 مسكن", fee: 200 },
+    { name: "حي 700 مسكن", fee: 200 },
+    { name: "حي المسكن التساهمي (LSP)", fee: 200 },
+    { name: "حي الحطاب", fee: 200 },
+    { name: "حي المستقبل", fee: 200 },
+    { name: "حي الزيتون", fee: 200 },
+    { name: "حي النخيل", fee: 200 },
+    { name: "بشار الجديد (بيداندو)", fee: 200 },
+    { name: "حي دبدابة", fee: 200 },
+    { name: "حي بوزيان", fee: 200 },
+    { name: "حي السعادة", fee: 200 },
+    { name: "حي الاستقلال", fee: 200 },
+    { name: "حي سي الحواس", fee: 200 },
+    { name: "حي محمد بوضياف", fee: 200 },
+    { name: "حي العقيد لطفي", fee: 200 },
+    { name: "حي العربي بن مهيدي", fee: 200 },
+    { name: "حي الوئام", fee: 200 },
+    { name: "حي الوفاق", fee: 200 },
+    { name: "حي التضامن", fee: 200 },
+    { name: "حي التطور", fee: 200 },
+    { name: "حي التشارك", fee: 200 },
+    { name: "حي الإخاء", fee: 200 },
+    { name: "حي الهدى", fee: 200 },
+    { name: "حي النور", fee: 200 },
+    { name: "حي البساتين", fee: 200 },
+    { name: "حي الواحات", fee: 200 },
+    { name: "حي كدية", fee: 200 },
+    { name: "حي المحطة", fee: 200 },
+    { name: "حي الطريق الوطني", fee: 200 },
+    { name: "حي القصر القديم", fee: 200 },
+    { name: "حي القصر الجديد", fee: 200 },
+    { name: "مستشفى تركي (التركي)", fee: 200 },
+    { name: "المحطة البرية (Gare Routière)", fee: 200 },
+    { name: "حي الدوائر الأمنية", fee: 200 },
+
+    { name: "حي 900 مسكن", fee: 250 },
+    { name: "حي عدل (AADL) بشار", fee: 250 },
+    { name: "حي الصحراء", fee: 250 },
+    { name: "حي المنظر الجميل", fee: 250 },
+    { name: "حي الروابي", fee: 250 },
+    { name: "حي الهضاب", fee: 250 },
+    { name: "حي القصور", fee: 250 },
+    { name: "حي المعدر", fee: 250 },
+    { name: "حي المحادين", fee: 250 },
+    { name: "حي البيض", fee: 250 },
+    { name: "حي طريق العبادلة", fee: 250 },
+    { name: "حي طريق القنادسة", fee: 250 },
+    { name: "حي طريق بني ونيف", fee: 250 },
+    { name: "حي المغيطي", fee: 250 },
+    { name: "حي بوعلالة", fee: 250 },
+    { name: "الجامعة (مركز جامعي ببشار)", fee: 250 },
+    { name: "الإقامة الجامعية للبنات", fee: 250 },
+    { name: "الإقامة الجامعية للبنين", fee: 250 },
+    { name: "محطة القطار بشار", fee: 250 },
+    { name: "المركب الرياضي الجديد", fee: 250 },
+
+    { name: "حي المطار القديم", fee: 300 },
+    { name: "المنطقة الصناعية بشار", fee: 300 },
+    { name: "حي بن زيرق", fee: 300 },
+    { name: "حي واكدة", fee: 300 },
+    { name: "حي المطار الجديد", fee: 300 },
+    { name: "حي حاسي هواري", fee: 300 },
+    { name: "مطار بشار (بوضياف بن علي لطفي)", fee: 300 },
+
+    { name: "بلدية القنادسة", fee: 300 },
+    { name: "بلدية لحمر", fee: 300 },
+    { name: "بلدية موغل", fee: 300 },
+    { name: "بلدية بوكايس", fee: 300 },
+    { name: "بلدية بني ونيف", fee: 300 },
+    { name: "بلدية العبادلة", fee: 300 },
+    { name: "بلدية مشرع هواري بومدين", fee: 300 },
+    { name: "بلدية عرق فراج", fee: 300 },
+    { name: "بلدية مريجة", fee: 300 },
+    { name: "بلدية تاغيث", fee: 300 },
+    { name: "منطقة القصور ب تاغيث", fee: 300 },
+    { name: "منطقة بني عباس (الولاية المنتدبة)", fee: 300 },
+    { name: "بلدية تبلبالة", fee: 300 },
+    { name: "بلدية إيقلي", fee: 300 },
+    { name: "بلدية كرزاز", fee: 300 }
+  ];
+
+  const LANDMARK_KEYWORDS = [
+    { keys: ["دار الحكيم", "حكيم"], label: "مستشفى دار الحكيم", fee: 150 },
+    { keys: ["عسكري", "مستشفى العسكري"], label: "المستشفى العسكري ببشار", fee: 150 },
+    { keys: ["تركي", "مستشفى تركي"], label: "مستشفى تركي", fee: 200 },
+    { keys: ["20 أوت", "ملعب", "ستاد"], label: "ملعب 20 أوت 1955", fee: 150 },
+    { keys: ["مركب رياضي", "المركب"], label: "المركب الرياضي الجديد", fee: 250 },
+    { keys: ["جامعة", "إقامة جامعية", "المركز الجامعي"], label: "الجامعة / الإقامة الجامعية", fee: 250 },
+    { keys: ["محطة برية", "gare", "حافلات"], label: "المحطة البرية", fee: 200 },
+    { keys: ["قطار", "train"], label: "محطة القطار بشار", fee: 250 },
+    { keys: ["مطار", "airport"], label: "مطار بشار", fee: 300 },
+    { keys: ["سوق الرحمة", "سوق مغطى", "سوق"], label: "سوق الرحمة / السوق المغطى", fee: 150 },
+    { keys: ["مسجد", "جامع"], label: "معلم ديني قريب (تقدير)", fee: 150 },
+    { keys: ["مدرسة", "ثانوية", "متوسطة", "ابتدائية"], label: "مؤسسة تربوية قريبة (تقدير)", fee: 150 },
+    { keys: ["متجر", "حانوت", "سوبر", "مخبزة", "صيدلية"], label: "متجر/مرفق قريب (تقدير)", fee: 200 }
+  ];
+
+  function svgImg(label, c1, c2) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="300" height="200" rx="18" fill="url(#g)"/><circle cx="150" cy="92" r="46" fill="rgba(255,255,255,0.25)"/><text x="150" y="162" text-anchor="middle" fill="#fff" font-size="24" font-weight="bold" font-family="sans-serif">${label}</text></svg>`;
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+
+  const DEFAULT_PRODUCTS = [
+    { id: 101, cat: "veg", name: "تشكيلة الطعام / الكسكس", price: 650, stock: 25, img: svgImg("طعام / كسكس", "#15803d", "#14532d") },
+    { id: 102, cat: "veg", name: "طماطم", price: 150, stock: 40, img: svgImg("طماطم", "#dc2626", "#7f1d1d") },
+    { id: 103, cat: "veg", name: "بطاطا", price: 200, stock: 40, img: svgImg("بطاطا", "#d97706", "#78350f") },
+    { id: 104, cat: "veg", name: "جزر", price: 150, stock: 35, img: svgImg("جزر", "#ea580c", "#9a3412") },
+    { id: 105, cat: "veg", name: "بصل", price: 200, stock: 35, img: svgImg("بصل", "#a855f7", "#581c87") },
+    { id: 106, cat: "veg", name: "فلفل", price: 200, stock: 30, img: svgImg("فلفل", "#16a34a", "#14532d") },
+    { id: 107, cat: "veg", name: "خيار", price: 150, stock: 30, img: svgImg("خيار", "#10b981", "#065f46") },
+    { id: 108, cat: "veg", name: "كورجات", price: 150, stock: 30, img: svgImg("كورجات", "#059669", "#064e3b") },
+    { id: 109, cat: "veg", name: "لفت", price: 150, stock: 25, img: svgImg("لفت", "#9333ea", "#4c1d95") },
+    { id: 110, cat: "veg", name: "قرع", price: 250, stock: 20, img: svgImg("قرع", "#f59e0b", "#92400e") },
+    { id: 111, cat: "veg", name: "فول أخضر", price: 220, stock: 25, img: svgImg("فول أخضر", "#22c55e", "#166534") },
+    { id: 112, cat: "veg", name: "لوبيا خضراء", price: 240, stock: 20, img: svgImg("لوبيا", "#16a34a", "#14532d") },
+    { id: 113, cat: "veg", name: "قرنبيط", price: 200, stock: 20, img: svgImg("قرنبيط", "#84cc16", "#3f6212") },
+    { id: 114, cat: "veg", name: "ذرة", price: 180, stock: 25, img: svgImg("ذرة", "#eab308", "#854d0e") },
+    { id: 201, cat: "fruits", name: "تفاح", price: 250, stock: 30, img: svgImg("تفاح", "#ef4444", "#991b1b") },
+    { id: 202, cat: "fruits", name: "برتقال", price: 150, stock: 30, img: svgImg("برتقال", "#f97316", "#c2410c") },
+    { id: 203, cat: "fruits", name: "رمان", price: 200, stock: 25, img: svgImg("رمان", "#e11d48", "#881337") },
+    { id: 204, cat: "fruits", name: "مندرين", price: 200, stock: 30, img: svgImg("مندرين", "#fb923c", "#ea580c") },
+    { id: 205, cat: "fruits", name: "ليمون", price: 150, stock: 30, img: svgImg("ليمون", "#eab308", "#a16207") },
+    { id: 301, cat: "tropical", name: "مانجو", price: 1000, stock: 12, img: svgImg("مانجو", "#f59e0b", "#d97706") },
+    { id: 302, cat: "tropical", name: "أفوكادو", price: 800, stock: 12, img: svgImg("أفوكادو", "#22c55e", "#15803d") },
+    { id: 303, cat: "tropical", name: "كيوي", price: 700, stock: 15, img: svgImg("كيوي", "#84cc16", "#3f6212") },
+    { id: 304, cat: "tropical", name: "أناناس", price: 1500, stock: 10, img: svgImg("أناناس", "#facc15", "#ca8a04") }
+  ];
+
+  let products = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || DEFAULT_PRODUCTS.map(p => ({ ...p }));
+  let cart = {};
+  let cat = "all";
+  let mode = "delivery";
+  let selectedArea = null;
+  let noteEstimate = null;
+  let gpsFee = null;
+  let gpsCoords = "";
+
+  function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(products)); }
+
+  function setCat(nextCat, btn) {
+    cat = nextCat;
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    render();
+  }
+
+  function render() {
+    const grid = document.getElementById("grid");
+    grid.innerHTML = "";
+    const list = cat === "all" ? products : products.filter(p => p.cat === cat);
+    list.forEach(p => {
+      const q = cart[p.id] || 0;
+      const el = document.createElement("div");
+      el.className = "card";
+      el.innerHTML = `
+        <img src="${p.img}" alt="${p.name}" />
+        <div class="name">${p.name}</div>
+        <div class="meta">
+          <span class="price">${p.price} دج</span>
+          <span class="stock">${p.stock > 0 ? "متوفر" : "نفذ"}</span>
+        </div>
+        <div class="qty">
+          <button onclick="chg(${p.id},-1)">-</button>
+          <span>${q}</span>
+          <button onclick="chg(${p.id},1)">+</button>
+        </div>
+      `;
+      grid.appendChild(el);
+    });
+    const totalQty = Object.values(cart).reduce((a, b) => a + b, 0);
+    document.getElementById("topCount").textContent = totalQty;
+    document.getElementById("bottomCount").textContent = totalQty;
+  }
+
+  function chg(id, d) {
+    const p = products.find(x => x.id === id);
+    const next = (cart[id] || 0) + d;
+    if (next < 0 || next > p.stock) return;
+    if (next === 0) delete cart[id]; else cart[id] = next;
+    render();
+  }
+
+  function openCheckout() {
+    evaluateLandmarkNote();
+    updateSummary();
+    document.getElementById("checkoutModal").classList.add("open");
+  }
+  function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+  function setMode(m) {
+    mode = m;
+    document.getElementById("tabDelivery").classList.toggle("active", m === "delivery");
+    document.getElementById("tabPickup").classList.toggle("active", m === "pickup");
+    document.getElementById("deliveryBox").style.display = m === "delivery" ? "block" : "none";
+    document.getElementById("pickupBox").style.display = m === "pickup" ? "block" : "none";
+    updateSummary();
+  }
+
+  function renderAreas() {
+    const q = document.getElementById("areaInput").value.trim().toLowerCase();
+    const list = document.getElementById("areaList");
+    if (!q) { list.style.display = "none"; return; }
+    const matches = AREAS.filter(a => a.name.toLowerCase().includes(q));
+    list.innerHTML = "";
+    matches.forEach(a => {
+      const div = document.createElement("div");
+      div.innerHTML = `<span>${a.name}</span><strong>${a.fee} دج</strong>`;
+      div.onclick = () => {
+        selectedArea = a;
+        gpsFee = null;
+        gpsCoords = "";
+        document.getElementById("gpsInfo").value = "";
+        document.getElementById("areaInput").value = a.name;
+        list.style.display = "none";
+        updateSummary();
+      };
+      list.appendChild(div);
+    });
+    list.style.display = matches.length ? "block" : "none";
+  }
+
+  function evaluateLandmarkNote() {
+    const raw = document.getElementById("landmarkNote").value.trim();
+    const badge = document.getElementById("noteMatch");
+    if (!raw) {
+      noteEstimate = null;
+      badge.style.display = "none";
+      updateSummary();
+      return;
+    }
+
+    const lower = raw.toLowerCase();
+    const exactArea = AREAS.find(a => lower.includes(a.name.toLowerCase()));
+    if (exactArea) {
+      noteEstimate = { label: exactArea.name, fee: exactArea.fee, source: "قائمة بشار" };
+    } else {
+      const kw = LANDMARK_KEYWORDS.find(item => item.keys.some(k => lower.includes(k.toLowerCase())));
+      if (kw) {
+        noteEstimate = { label: kw.label, fee: kw.fee, source: "تقدير معلم" };
+      } else {
+        noteEstimate = { label: "معلم غير مصنف في بشار", fee: 200, source: "تقدير افتراضي" };
+      }
+    }
+
+    badge.textContent = `تقدير تلقائي من الملاحظة: ${noteEstimate.label} — ${noteEstimate.fee} دج (${noteEstimate.source})`;
+    badge.style.display = "block";
+    updateSummary();
+  }
+
+  function resetLandmarkEstimate() {
+    document.getElementById("landmarkNote").value = "";
+    noteEstimate = null;
+    const badge = document.getElementById("noteMatch");
+    badge.textContent = "";
+    badge.style.display = "none";
+    updateSummary();
+  }
+
+  function resetGPS() {
+    gpsFee = null;
+    gpsCoords = "";
+    document.getElementById("gpsInfo").value = "";
+    updateSummary();
+  }
+
+  function haversineKm(lat1, lon1, lat2, lon2) {
+    const R = 6371;
+    const toRad = d => d * Math.PI / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLon/2)**2;
+    return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function isInsideBechar(lat, lng) {
+    return (
+      lat >= BECHAR_BOUNDS.minLat &&
+      lat <= BECHAR_BOUNDS.maxLat &&
+      lng >= BECHAR_BOUNDS.minLng &&
+      lng <= BECHAR_BOUNDS.maxLng
+    );
+  }
+
+  function calcGpsFee(km, lat, lng) {
+    if (!isInsideBechar(lat, lng)) return 500;
+    if (km <= 2) return 150;
+    if (km <= 5) return 200;
+    if (km <= 8) return 250;
+    return 300;
+  }
+
+  function detectGPS() {
+    if (!navigator.geolocation) return alert("المتصفح لا يدعم GPS");
+    navigator.geolocation.getCurrentPosition(pos => {
+      const { latitude: lat, longitude: lng } = pos.coords;
+      const km = haversineKm(REF_ORIGIN.lat, REF_ORIGIN.lng, lat, lng);
+      const inside = isInsideBechar(lat, lng);
+      gpsFee = calcGpsFee(km, lat, lng);
+      gpsCoords = `${lat.toFixed(5)},${lng.toFixed(5)} (${km.toFixed(1)} كم${inside ? "" : " - خارج بشار"})`;
+      selectedArea = null;
+      document.getElementById("gpsInfo").value = `${gpsCoords} — ${gpsFee} دج`;
+      updateSummary();
+    }, () => alert("تعذر الوصول إلى GPS"));
+  }
+
+  function getFee() {
+    if (mode === "pickup") return 0;
+    if (gpsFee !== null) return gpsFee;
+    if (selectedArea) return selectedArea.fee;
+    if (noteEstimate) return noteEstimate.fee;
+    return 150;
+  }
+
+  function updateSummary() {
+    let itemsTotal = 0;
+    Object.entries(cart).forEach(([id, q]) => {
+      const p = products.find(x => x.id === Number(id));
+      if (p) itemsTotal += p.price * q;
+    });
+    const fee = getFee();
+    document.getElementById("feeVal").textContent = fee;
+    document.getElementById("totalVal").textContent = itemsTotal + fee;
+  }
+
+  function sendOrder(channel) {
+    if (!Object.keys(cart).length) return alert("اختر منتجاً أولاً");
+    const name = document.getElementById("custName").value.trim() || "زبون";
+    const phone = document.getElementById("custPhone").value.trim() || "غير مذكور";
+    const landmarkNote = document.getElementById("landmarkNote").value.trim();
+    const fee = getFee();
+    let itemsTotal = 0;
+    const lines = [];
+    Object.entries(cart).forEach(([id, q]) => {
+      const p = products.find(x => x.id === Number(id));
+      if (p) {
+        itemsTotal += p.price * q;
+        lines.push(`- ${p.name}: ${q} (${p.price * q} دج)`);
+      }
+    });
+    const loc = mode === "pickup"
+      ? "استلام من المكتب (مدرسة بن سالم سالم، بشار)"
+      : (gpsCoords ? `GPS: ${gpsCoords}` : (selectedArea?.name || document.getElementById("areaInput").value.trim() || noteEstimate?.label || "غير محدد"));
+
+    const msgLines = [
+      "طلب جديد - بستان الساورة إكسبريس",
+      "وسيلة النقل: دراجة نارية",
+      `الاسم: ${name}`,
+      `الهاتف: ${phone}`,
+      `الموقع: ${loc}`
+    ];
+    if (mode === "delivery" && landmarkNote) {
+      msgLines.push(`معلم قريب / ملاحظات: ${landmarkNote} (تقدير: ${noteEstimate ? noteEstimate.fee : fee} دج)`);
+    }
+    msgLines.push(
+      "المنتجات:",
+      ...lines,
+      `التوصيل: ${fee} دج`,
+      `الإجمالي: ${itemsTotal + fee} دج`
+    );
+    const msg = msgLines.join("\n");
+
+    const enc = encodeURIComponent(msg);
+    if (channel === "wa") window.open(`https://wa.me/${WA_PHONE}?text=${enc}`, "_blank");
+    else window.location.href = `sms:${SMS_PHONE}?body=${enc}`;
+  }
+
+  function renderAdminList() {
+    const box = document.getElementById("adminList");
+    box.innerHTML = "";
+    products.forEach(p => {
+      const r = document.createElement("div");
+      r.className = "admin-row";
+      r.innerHTML = `
+        <strong>${p.name}</strong>
+        <input type="number" value="${p.price}" onchange="upd(${p.id},'price',this.value)" />
+        <input type="number" value="${p.stock}" onchange="upd(${p.id},'stock',this.value)" />
+        <input type="file" accept="image/*" onchange="updImg(${p.id},this)" />
+        <button type="button" class="btn-del" onclick="delProduct(${p.id})">حذف</button>
+      `;
+      box.appendChild(r);
+    });
+  }
+
+  function delProduct(id) {
+    const p = products.find(x => x.id === id);
+    if (!p) return;
+    if (!confirm(`هل تريد حذف "${p.name}" من المتجر؟`)) return;
+    products = products.filter(x => x.id !== id);
+    delete cart[id];
+    save();
+    render();
+    renderAdminList();
+    updateSummary();
+  }
+
+  function openAdmin() {
+    if (prompt("الرمز السري:") !== "1234") return alert("رمز خاطئ");
+    renderAdminList();
+    document.getElementById("adminModal").classList.add("open");
+  }
+
+  function resetDefaultProducts() {
+    if (!confirm("هل تريد استعادة قائمة المنتجات الافتراضية ومسح التعديلات الحالية؟")) return;
+    products = DEFAULT_PRODUCTS.map(p => ({ ...p }));
+    cart = {};
+    save();
+    render();
+    renderAdminList();
+    updateSummary();
+  }
+
+  function upd(id, k, v) {
+    const p = products.find(x => x.id === id);
+    if (p) { p[k] = Number(v); save(); render(); }
+  }
+
+  function updImg(id, input) {
+    const f = input.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const p = products.find(x => x.id === id);
+      if (p) { p.img = reader.result; save(); render(); }
+    };
+    reader.readAsDataURL(f);
+  }
+
+  function addProduct() {
+    const name = document.getElementById("newName").value.trim();
+    const c = document.getElementById("newCat").value;
+    const price = Number(document.getElementById("newPrice").value);
+    const stock = Number(document.getElementById("newStock").value) || 10;
+    if (!name || !price) return;
+    products.push({ id: Date.now(), cat: c, name, price, stock, img: svgImg(name, "#16a34a", "#14532d") });
+    save(); render(); renderAdminList();
+    document.getElementById("newName").value = "";
+    document.getElementById("newPrice").value = "";
+    document.getElementById("newStock").value = "";
+  }
+
+  render();
+</script>
+</body>
+</html>
