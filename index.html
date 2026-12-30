@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بستان الساورة إكسبريس</title>
+  <style>
+    :root {
+      --bg: #f4f7f4;
+      --card: #ffffff;
+      --text: #1a241c;
+      --muted: #58665b;
+      --accent: #257a48;
+      --accent-dark: #1b5c35;
+      --accent-soft: #e6f2ea;
+      --border: #d7e3db;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 1rem;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      color: var(--accent);
+    }
+    header p {
+      margin: 0.2rem 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .admin-trigger {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem;
+      cursor: pointer;
+      font-size: 1.25rem;
+      color: var(--accent);
+      transition: background 0.2s;
+    }
+    .admin-trigger:hover {
+      background: var(--accent-soft);
+    }
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 1rem;
+    }
+    .search-box {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--card);
+      font-size: 1rem;
+      margin-bottom: 0.85rem;
+    }
+    .categories {
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      padding-bottom: 0.4rem;
+      margin-bottom: 1.1rem;
+    }
+    .cat-btn {
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 0.55rem 1rem;
+      border-radius: 999px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .cat-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem;
+    }
+    @media (max-width: 520px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card img {
+      width: 100%;
+      height: 145px;
+      object-fit: cover;
+      background: #e9efe9;
+    }
+    .card-body {
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      flex: 1;
+    }
+    .card-title { font-weight: 700; font-size: 1rem; }
+    .card-desc { font-size: 0.84rem; color: var(--muted); }
+    .card-price { font-weight: 700; color: var(--accent); }
+    .btn {
+      border: none;
+      border-radius: 9px;
+      padding: 0.75rem 1rem;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--accent);
+      color: #fff;
+      width: 100%;
+    }
+    .btn:hover { background: var(--accent-dark); }
+    .btn-outline {
+      background: var(--card);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.15rem;
+      margin-top: 1.25rem;
+    }
+    .panel h2 {
+      margin: 0 0 0.85rem;
+      font-size: 1.15rem;
+      color: var(--accent);
+    }
+    .cart-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      margin-bottom: 0.9rem;
+    }
+    .cart-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: #fafcfa;
+      font-size: 0.92rem;
+    }
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .form-group { margin-bottom: 0.95rem; }
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+      font-size: 0.92rem;
+    }
+    input[type="text"], input[type="tel"], select, textarea {
+      width: 100%;
+      padding: 0.75rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.98rem;
+      background: #fff;
+    }
+    .radio-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .radio-item {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .gps-box {
+      background: var(--accent-soft);
+      border: 1px dashed var(--accent);
+      border-radius: 10px;
+      padding: 0.85rem;
+      margin-top: 0.65rem;
+    }
+    .summary {
+      background: #f2f6f3;
+      border-radius: 10px;
+      padding: 0.9rem;
+      margin-top: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      font-size: 0.96rem;
+    }
+    .summary .total {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--accent);
+      border-top: 1px solid var(--border);
+      padding-top: 0.45rem;
+      margin-top: 0.25rem;
+    }
+    .hidden { display: none; }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+
+    /* لوحة الإدارة */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+      z-index: 1000;
+    }
+    .modal-content {
+      background: #fff;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 600px;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+    .modal-header {
+      padding: 1rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--accent);
+      color: #fff;
+    }
+    .modal-header h3 { margin: 0; font-size: 1.1rem; }
+    .modal-body {
+      padding: 1rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .admin-order-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      background: #fafcfa;
+      position: relative;
+    }
+    .admin-order-card.sent {
+      border-color: var(--accent);
+      background: #e6f7eb;
+    }
+    .admin-order-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+      font-weight: bold;
+    }
+    .admin-order-footer {
+      margin-top: 0.75rem;
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      border-top: 1px solid var(--border);
+      padding-top: 0.75rem;
+    }
+    .btn-small {
+      padding: 0.4rem 0.8rem;
+      font-size: 0.85rem;
+      border-radius: 6px;
+      cursor: pointer;
+      border: none;
+      font-weight: bold;
+    }
+    .btn-sent { background: var(--accent); color: #fff; }
+    .btn-del { background: #d33; color: #fff; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>بستان الساورة إكسبريس</h1>
+      <p>خضر وفواكه طازجة وصناديق محضّرة للتوصيل في بشار</p>
+    </div>
+    <button class="admin-trigger" onclick="toggleAdminModal()" title="لوحة الإدارة">⚙️</button>
+  </header>
+
+  <main class="container">
+    <input id="searchInput" class="search-box" type="text" placeholder="ابحث عن منتج (طماطم، بطاطس، كسكس...)" />
+
+    <div class="categories" id="categories">
+      <button class="cat-btn active" data-cat="all">الكل</button>
+      <button class="cat-btn" data-cat="veggies">خضر</button>
+      <button class="cat-btn" data-cat="fruits">فواكه</button>
+      <button class="cat-btn" data-cat="packs">صناديق الطعام والكسكس</button>
+    </div>
+
+    <section class="grid" id="productGrid"></section>
+
+    <section class="panel">
+      <h2>سلة الطلب</h2>
+      <div id="cartList" class="cart-list">
+        <p class="muted">لم تقم بإضافة أي منتج بعد.</p>
+      </div>
+
+      <form id="orderForm">
+        <div class="form-group">
+          <label for="customerName">الاسم الكامل</label>
+          <input id="customerName" type="text" required placeholder="مثال: أمين بن علي" />
+        </div>
+
+        <div class="form-group">
+          <label for="customerPhone">رقم الهاتف</label>
+          <input id="customerPhone" type="tel" required placeholder="05 / 06 / 07XXXXXXXX" />
+        </div>
+
+        <div class="form-group">
+          <label>طريقة الاستلام</label>
+          <div class="radio-group">
+            <label class="radio-item">
+              <input type="radio" name="deliveryMode" value="delivery" checked />
+              توصيل إلى باب المنزل
+            </label>
+            <label class="radio-item">
+              <input type="radio" name="deliveryMode" value="pickup" />
+              استلام من المكتب (0 دج)
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group" id="deliveryGroup">
+          <label for="neighborhood">الحي (المرجع: مدرسة بن سالم)</label>
+          <select id="neighborhood">
+            <option value="" data-fee="0">اختر الحي</option>
+            <option value="وسط المدينة" data-fee="250">وسط المدينة — 250 دج</option>
+            <option value="البدر" data-fee="250">البدر — 250 دج</option>
+            <option value="حي 100 مسكن" data-fee="300">حي 100 مسكن — 300 دج</option>
+            <option value="حي 220 مسكن" data-fee="300">حي 220 مسكن — 300 دج</option>
+            <option value="عيسات إيدير" data-fee="300">عيسات إيدير — 300 دج</option>
+            <option value="حي 200 مسكن" data-fee="350">حي 200 مسكن — 350 دج</option>
+            <option value="حي غوراي" data-fee="350">حي غوراي — 350 دج</option>
+            <option value="الحي الرياضي" data-fee="350">الحي الرياضي — 350 دج</option>
+            <option value="بلاطو مار" data-fee="350">بلاطو مار — 350 دج</option>
+            <option value="حي غراسة" data-fee="400">حي غراسة — 400 دج</option>
+            <option value="حي قورة" data-fee="400">حي قورة — 400 دج</option>
+            <option value="حي المنقار" data-fee="450">حي المنقار — 450 دج</option>
+            <option value="gps" data-fee="500">حي غير موجود (تحديد الموقع GPS — تقديري 500 دج)</option>
+          </select>
+
+          <div id="gpsBox" class="gps-box hidden">
+            <p class="muted" style="margin:0 0 0.5rem;">
+              إذا لم تجد حيك، التقط إحداثياتك ليتم إرسالها مع الطلب ومراجعة التسعيرة النهائية حسب المسافة.
+            </p>
+            <button type="button" id="gpsBtn" class="btn btn-outline">تحديد موقعي عبر GPS</button>
+            <p id="gpsStatus" class="muted" style="margin:0.5rem 0 0;"></p>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="notes">ملاحظات إضافية</label>
+          <textarea id="notes" rows="2" placeholder="رقم العمارة، توقيت مناسب، أو ملاحظات..."></textarea>
+        </div>
+
+        <div class="summary">
+          <div>مجموع المنتجات: <strong id="itemsTotal">0</strong> دج</div>
+          <div>مصاريف التوصيل: <strong id="deliveryFee">0</strong> دج</div>
+          <div class="total">المجموع الكلي: <span id="grandTotal">0</span> دج</div>
+        </div>
+
+        <button type="submit" class="btn" style="margin-top:0.9rem;">إرسال الطلبية</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- نافذة لوحة الإدارة -->
+  <div id="adminModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>لوحة إدارة الطلبات</h3>
+        <button onclick="toggleAdminModal()" style="background:none; border:none; color:#fff; font-size:1.2rem; cursor:pointer;">✕</button>
+      </div>
+      <div id="adminOrderList" class="modal-body">
+        <p class="muted">لا توجد طلبات حالياً.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PRODUCTS = [
+      {
+        id: "tomato",
+        cat: "veggies",
+        title: "طماطم طازجة",
+        desc: "فرز يومي مختار بعناية",
+        price: 120,
+        unit: "كغ",
+        img: "https://images.unsplash.com/photo-1597362925123-77861d3fb37c?w=500"
+      },
+      {
+        id: "potato",
+        cat: "veggies",
+        title: "بطاطس ممتازة",
+        desc: "مناسبة للطبخ والقلي",
+        price: 80,
+        unit: "كغ",
+        img: "https://images.unsplash.com/photo-1540420773420-3366772f4999?w=500"
+      },
+      {
+        id: "onion",
+        cat: "veggies",
+        title: "بصل محلي",
+        desc: "جاف وصالح للتخزين المنزلي",
+        price: 70,
+        unit: "كغ",
+        img: "https://images.unsplash.com/photo-1563636619-e9143da7973b?w=500"
+      },
+      {
+        id: "orange",
+        cat: "fruits",
+        title: "برتقال طازج",
+        desc: "حلو وعصير غني بالفيتامينات",
+        price: 200,
+        unit: "كغ",
+        img: "https://images.unsplash.com/photo-1563227812-0ea4c22e6cc8?w=500"
+      },
+      {
+        id: "dates",
+        cat: "fruits",
+        title: "تمر دقلة نور",
+        desc: "تعبئة نظيفة ومرتبة",
+        price: 600,
+        unit: "كغ",
+        img: "https://images.unsplash.com/photo-1590806600250-2a9e9b10a1a8?w=500"
+      },
+      {
+        id: "couscous-pack",
+        cat: "packs",
+        title: "صندوق خضر الطعام والكسكس",
+        desc: "تشكيلة متوازنة لتحضير طبق الجمعة",
+        price: 1500,
+        unit: "صندوق",
+        img: "https://images.unsplash.com/photo-1506161538069-0e67bc55b50e?w=500"
+      },
+      {
+        id: "family-pack",
+        cat: "packs",
+        title: "صندوق عائلي متنوع",
+        desc: "خضر وفواكه مختارة للأسرة",
+        price: 2800,
+        unit: "صندوق",
+        img: "https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=500"
+      }
+    ];
+
+    const state = {
+      cat: "all",
+      search: "",
+      cart: {},
+      gpsUrl: ""
+    };
+
+    const productGrid = document.getElementById("productGrid");
+    const cartList = document.getElementById("cartList");
+    const deliveryGroup = document.getElementById("deliveryGroup");
+    const neighborhoodSelect = document.getElementById("neighborhood");
+    const gpsBox = document.getElementById("gpsBox");
+    const gpsStatus = document.getElementById("gpsStatus");
+
+    // --- منطق قاعدة البيانات المحلية ---
+    const STORAGE_KEY = "saoura_orders_db";
+
+    function getOrders() {
+      const data = localStorage.getItem(STORAGE_KEY);
+      if (!data) return [];
+      const now = Date.now();
+      const weekInMs = 7 * 24 * 60 * 60 * 1000;
+      // تنقية الطلبات الأقدم من أسبوع تلقائياً
+      const validOrders = JSON.parse(data).filter(o => now - o.timestamp < weekInMs);
+      if (validOrders.length !== JSON.parse(data).length) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(validOrders));
+      }
+      return validOrders;
+    }
+
+    function saveOrder(order) {
+      const orders = getOrders();
+      orders.unshift(order);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+    }
+
+    function removeOrder(id) {
+      let orders = getOrders();
+      orders = orders.filter(o => o.id !== id);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+      renderAdminOrders();
+    }
+
+    function markOrderSent(id) {
+      const orders = getOrders();
+      const target = orders.find(o => o.id === id);
+      if (target) {
+        target.sent = true;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+        renderAdminOrders();
+      }
+    }
+
+    function toggleAdminModal() {
+      const modal = document.getElementById("adminModal");
+      modal.classList.toggle("hidden");
+      if (!modal.classList.contains("hidden")) {
+        renderAdminOrders();
+      }
+    }
+
+    function renderAdminOrders() {
+      const listContainer = document.getElementById("adminOrderList");
+      const orders = getOrders();
+
+      if (orders.length === 0) {
+        listContainer.innerHTML = '<p class="muted">لا توجد طلبات في قاعدة البيانات حالياً.</p>';
+        return;
+      }
+
+      listContainer.innerHTML = orders.map(o => {
+        const itemsText = o.items.map(i => `${i.title} (×${i.qty})`).join("، ");
+        return `
+          <div class="admin-order-card ${o.sent ? 'sent' : ''}">
+            <div class="admin-order-header">
+              <span>${o.name} - ${o.phone}</span>
+              <span>${new Date(o.timestamp).toLocaleString('ar-DZ')}</span>
+            </div>
+            <div><strong>الطريقة:</strong> ${o.mode === 'pickup' ? 'استلام من المكتب' : 'توصيل للمنزل' + ' (' + o.location + ')'}</div>
+            <div><strong>المنتجات:</strong> ${itemsText}</div>
+            <div><strong>الملاحظات:</strong> ${o.notes || 'لا توجد'}</div>
+            <div style="font-weight:bold; color:var(--accent); margin-top:0.4rem;">المجموع الكلي: ${o.total} دج</div>
+            
+            <div class="admin-order-footer">
+              ${!o.sent ? `<button class="btn-small btn-sent" onclick="markOrderSent('${o.id}')">تسجيل كمرسلة</button>` : '<span>✓ تم الإرسال</span>'}
+              <button class="btn-small btn-del" onclick="removeOrder('${o.id}')">حذف</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // --- منطق المتجر ---
+
+    function renderProducts() {
+      const q = state.search.trim().toLowerCase();
+      const filtered = PRODUCTS.filter((p) => {
+        const matchCat = state.cat === "all" || p.cat === state.cat;
+        const matchSearch = !q || p.title.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q);
+        return matchCat && matchSearch;
+      });
+
+      productGrid.innerHTML = filtered.map((p) => `
+        <article class="card">
+          <img src="${p.img}" alt="${p.title}" loading="lazy" />
+          <div class="card-body">
+            <div class="card-title">${p.title}</div>
+            <div class="card-desc">${p.desc}</div>
+            <div class="card-price">${p.price} دج / ${p.unit}</div>
+            <button type="button" class="btn" onclick="addItem('${p.id}')">إضافة إلى السلة</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function addItem(id) {
+      const prod = PRODUCTS.find((p) => p.id === id);
+      if (!prod) return;
+      if (!state.cart[id]) {
+        state.cart[id] = { ...prod, qty: 0 };
+      }
+      state.cart[id].qty += 1;
+      renderCart();
+    }
+
+    function changeQty(id, delta) {
+      if (!state.cart[id]) return;
+      state.cart[id].qty += delta;
+      if (state.cart[id].qty <= 0) {
+        delete state.cart[id];
+      }
+      renderCart();
+    }
+
+    function getDeliveryMode() {
+      return document.querySelector('input[name="deliveryMode"]:checked').value;
+    }
+
+    function getDeliveryFee() {
+      if (getDeliveryMode() === "pickup") return 0;
+      const opt = neighborhoodSelect.options[neighborhoodSelect.selectedIndex];
+      return Number(opt?.dataset.fee || 0);
+    }
+
+    function renderCart() {
+      const entries = Object.values(state.cart);
+      if (entries.length === 0) {
+        cartList.innerHTML = '<p class="muted">لم تقم بإضافة أي منتج بعد.</p>';
+      } else {
+        cartList.innerHTML = entries.map((item) => `
+          <div class="cart-row">
+            <div>
+              <strong>${item.title}</strong><br />
+              <span class="muted">${item.price * item.qty} دج (${item.price} دج / ${item.unit})</span>
+            </div>
+            <div class="qty-controls">
+              <button type="button" class="qty-btn" onclick="changeQty('${item.id}', -1)">-</button>
+              <span>${item.qty}</span>
+              <button type="button" class="qty-btn" onclick="changeQty('${item.id}', 1)">+</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      const itemsTotal = entries.reduce((sum, item) => sum + item.price * item.qty, 0);
+      const fee = getDeliveryFee();
+      document.getElementById("itemsTotal").textContent = itemsTotal;
+      document.getElementById("deliveryFee").textContent = fee;
+      document.getElementById("grandTotal").textContent = itemsTotal + fee;
+    }
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      state.search = e.target.value;
+      renderProducts();
+    });
+
+    document.querySelectorAll(".cat-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".cat-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.cat = btn.dataset.cat;
+        renderProducts();
+      });
+    });
+
+    document.querySelectorAll('input[name="deliveryMode"]').forEach((radio) => {
+      radio.addEventListener("change", () => {
+        const isPickup = getDeliveryMode() === "pickup";
+        deliveryGroup.classList.toggle("hidden", isPickup);
+        if (isPickup) {
+          gpsBox.classList.add("hidden");
+          state.gpsUrl = "";
+          gpsStatus.textContent = "";
+        } else {
+          handleNeighborhoodChange();
+        }
+        renderCart();
+      });
+    });
+
+    function handleNeighborhoodChange() {
+      const isGps = neighborhoodSelect.value === "gps";
+      gpsBox.classList.toggle("hidden", !isGps);
+      if (!isGps) {
+        state.gpsUrl = "";
+        gpsStatus.textContent = "";
+      }
+      renderCart();
+    }
+
+    neighborhoodSelect.addEventListener("change", handleNeighborhoodChange);
+
+    document.getElementById("gpsBtn").addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        gpsStatus.textContent = "المتصفح لا يدعم تحديد الموقع.";
+        return;
+      }
+      gpsStatus.textContent = "جاري التقاط الموقع...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const { latitude, longitude } = pos.coords;
+          state.gpsUrl = `https://maps.google.com/?q=${latitude},${longitude}`;
+          gpsStatus.textContent = `تم التقاط الموقع: ${state.gpsUrl}`;
+        },
+        () => {
+          gpsStatus.textContent = "تعذر تحديد الموقع. تأكد من تفعيل GPS في الهاتف.";
+        }
+      );
+    });
+
+    // معالجة تقديم الطلب وحفظه محلياً بدلاً من إرساله لواتساب
+    document.getElementById("orderForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const entries = Object.values(state.cart);
+      if (entries.length === 0) {
+        alert("أضف منتجاً واحداً على الأقل إلى السلة.");
+        return;
+      }
+
+      const name = document.getElementById("customerName").value.trim();
+      const phone = document.getElementById("customerPhone").value.trim();
+      const mode = getDeliveryMode();
+      const notes = document.getElementById("notes").value.trim();
+      const fee = getDeliveryFee();
+      const itemsTotal = entries.reduce((sum, item) => sum + item.price * item.qty, 0);
+      const total = itemsTotal + fee;
+
+      let locationLine = "استلام من المكتب";
+      if (mode === "delivery") {
+        const selected = neighborhoodSelect.value;
+        if (!selected) {
+          alert("يرجى اختيار الحي أو تحديد GPS.");
+          return;
+        }
+        if (selected === "gps") {
+          if (!state.gpsUrl) {
+            alert("يرجى الضغط على زر تحديد موقعي عبر GPS أولاً.");
+            return;
+          }
+          locationLine = `موقع GPS: ${state.gpsUrl}`;
+        } else {
+          locationLine = `${selected} (مرجع مدرسة بن سالم)`;
+        }
+      }
+
+      const newOrder = {
+        id: "ord_" + Date.now(),
+        timestamp: Date.now(),
+        name,
+        phone,
+        mode,
+        location: locationLine,
+        items: entries.map(i => ({ title: i.title, qty: i.qty, price: i.price })),
+        notes,
+        total,
+        sent: false
+      };
+
+      saveOrder(newOrder);
+
+      // تنبيه فوري
+      alert("🔔 تنبيه: وصلت طلبية جديدة! يمكنك تفقدها في لوحة الإدارة.");
+
+      // تفريغ السلة
+      state.cart = {};
+      document.getElementById("customerName").value = '';
+      document.getElementById("customerPhone").value = '';
+      document.getElementById("notes").value = '';
+      state.gpsUrl = '';
+      gpsStatus.textContent = '';
+      renderCart();
+    });
+
+    renderProducts();
+    renderCart();
+  </script>
+</body>
+</html>
